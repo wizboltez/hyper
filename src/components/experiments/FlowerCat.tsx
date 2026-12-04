@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useSyncExternalStore, type CSSProperties } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 
-import { createFlowerCat, createCatVoice } from "../../../public/flower-cat/extension/art";
+import { createFlowerCat, createCatVoice, setCoatTheme } from "../../../public/flower-cat/extension/art";
 import poses from "../../../public/flower-cat/extension/pose-data";
 
 const settingsKey = "flowercat-playground";
@@ -15,7 +15,7 @@ const palettes = [
 ] as const;
 
 type Settings = typeof defaults;
-type Pose = "sit" | "stand" | "hug" | "run" | "play" | "stretch" | "pounce";
+type Pose = "sleep" | "sit" | "stand" | "hug" | "run" | "play" | "stretch" | "pounce";
 type Point = { x: number; y: number };
 type Garden = { call: (point: Point) => void; pause: (paused: boolean) => void; sound: (enabled: boolean) => void; unlock: () => void; destroy: () => void };
 let memorySettings = "";
@@ -48,16 +48,21 @@ function changeSettings(update: Partial<Settings>) {
   window.dispatchEvent(new Event("flowercat-settings"));
 }
 
-const restPoses: Pose[] = ["stand", "play", "stretch", "hug", "sit"];
+const restPoses: Pose[] = ["sleep", "stand", "play", "stretch", "hug", "sit"];
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
 function animateGarden(stage: HTMLElement, cat: SVGSVGElement, roam: boolean): Garden {
   const drawing = createFlowerCat(cat, poses);
   const voice = createCatVoice();
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const theme = matchMedia("(prefers-color-scheme: dark)");
+  const updateTheme = () => setCoatTheme(cat, theme.matches);
+  updateTheme();
+  theme.addEventListener("change", updateTheme);
+  let restSeconds = 3 + Math.random()*4;
   let position = { x: .5, y: .5 };
   let trip: { start: Point; end: Point; duration: number; lift: number } | undefined;
-  let pose: Pose = "sit", visit = 0, elapsed = 0, facing = 1;
+  let pose: Pose = "sit", elapsed = 0, facing = 1;
   drawing.draw("sit", 0, false, 0);
   let stride = 0, followingClick = false;
   let previous = 0, frame = 0, visible = true, paused = false;
@@ -77,6 +82,7 @@ function animateGarden(stage: HTMLElement, cat: SVGSVGElement, roam: boolean): G
   function settle(next: Pose) {
     trip = undefined;
     elapsed = 0;
+    restSeconds = next === "sleep" ? 12 + Math.random()*16 : 3 + Math.random()*5;
     showPose(next);
     drawing.draw(next, 0, false, 0);
     place();
@@ -85,7 +91,7 @@ function animateGarden(stage: HTMLElement, cat: SVGSVGElement, roam: boolean): G
   function travel(end: Point, hop: boolean) {
     const distance = Math.hypot((end.x - position.x) * (stage.clientWidth - cat.clientWidth), (end.y - position.y) * (stage.clientHeight - cat.clientHeight));
     if (Math.abs(end.x - position.x) > .02) facing = end.x > position.x ? -1 : 1;
-    trip = { start: { ...position }, end, duration: followingClick ? Math.max(.16, Math.min(1.4, distance / 1050)) : Math.max(.55, distance / (cat.clientWidth * 1.2 || 100)), lift: followingClick ? 0 : hop ? .13 : .045 };
+    trip = { start: { ...position }, end, duration: Math.max(.85, distance / Math.min(105, Math.max(1, cat.clientWidth * .7))), lift: followingClick ? 0 : hop ? .13 : .045 };
     showPose(hop ? "pounce" : "run");
     elapsed = 0;
   }
@@ -103,17 +109,17 @@ function animateGarden(stage: HTMLElement, cat: SVGSVGElement, roam: boolean): G
       stride += Math.hypot((position.x-before.x)*(stage.clientWidth-cat.clientWidth), (position.y-before.y)*(stage.clientHeight-cat.clientHeight)) / Math.max(1,cat.clientWidth*.55);
       place();
       if (progress === 1) {
-        const rest = followingClick ? "sit" : restPoses[visit++ % restPoses.length];
+        const rest = followingClick ? "sit" : restPoses[Math.floor(Math.random()*restPoses.length)];
         followingClick = false;
         settle(rest);
         if (rest === "hug") voice.meow();
       }
-    } else if (roam && elapsed > 3.4) {
-      travel({ x: Math.random(), y: Math.random() }, visit % 4 === 2);
+    } else if (roam && elapsed > restSeconds) {
+      travel({ x: Math.random(), y: Math.random() }, Math.random() < .16);
     }
     const cycle = pose === "run" ? stride : elapsed / (pose === "stretch" ? 3.4 : 2.2);
     drawing.draw(pose, cycle, pose === "run" && facing < 0, clamp(elapsed / (trip?.duration ?? 3.4)));
-    if (roam) voice.step(pose === "run", cycle);
+
     frame = requestAnimationFrame(draw);
   }
 
@@ -133,16 +139,18 @@ function animateGarden(stage: HTMLElement, cat: SVGSVGElement, roam: boolean): G
   return {
     sound: voice.enable, unlock: voice.unlock,
     call(point) {
+      if (paused) return;
       voice.unlock();
       voice.meow();
       const x = clamp((point.x - cat.clientWidth / 2) / Math.max(1, stage.clientWidth - cat.clientWidth));
       const y = clamp((point.y - cat.clientHeight / 2) / Math.max(1, stage.clientHeight - cat.clientHeight));
-      if (reduce.matches || paused) { position = { x, y }; settle("sit"); }
+      if (reduce.matches) { position = { x, y }; settle("sit"); }
       else { followingClick = true; travel({ x, y }, false); }
     },
     pause(value) { paused = value; sync(); },
     destroy() {
       cancelAnimationFrame(frame);
+      theme.removeEventListener("change", updateTheme);
       voice.destroy();
       observer.disconnect();
       reduce.removeEventListener("change", sync);
@@ -153,6 +161,7 @@ function animateGarden(stage: HTMLElement, cat: SVGSVGElement, roam: boolean): G
 
 export function FlowerCat({ fullSize = false }: { fullSize?: boolean }) {
   const stage = useRef<HTMLDivElement>(null), cat = useRef<SVGSVGElement>(null), garden = useRef<Garden | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const raw = useSyncExternalStore(watchSettings, settingsSnapshot, () => "");
   const { petal, paused, sound } = readSettings(raw);
 
@@ -161,7 +170,7 @@ export function FlowerCat({ fullSize = false }: { fullSize?: boolean }) {
     garden.current = animateGarden(stage.current, cat.current, fullSize);
     return () => { garden.current?.destroy(); garden.current = null; };
   }, [fullSize]);
-  useEffect(() => garden.current?.pause(paused), [paused, fullSize]);
+  useEffect(() => garden.current?.pause(paused || menuOpen), [paused, menuOpen, fullSize]);
 
   useEffect(() => garden.current?.sound(sound), [sound, fullSize]);
 
@@ -173,10 +182,17 @@ export function FlowerCat({ fullSize = false }: { fullSize?: boolean }) {
   return <div className="miso-garden" onPointerDown={fullSize ? () => garden.current?.unlock() : undefined} data-full={fullSize} style={{ "--petal": petal } as CSSProperties}>
     <div className="miso-field" ref={stage}
       onClick={fullSize ? event => {
+        if (menuOpen) {setMenuOpen(false);return;}
         const bounds = event.currentTarget.getBoundingClientRect();
         garden.current?.call({ x: event.clientX - bounds.left, y: event.clientY - bounds.top });
       } : undefined}>
-      <svg ref={cat} className="miso-cat" viewBox="0 0 220 192" role="img" aria-label="Miso, a black cat with a flower"/>
+      <svg ref={cat} className="miso-cat" viewBox="0 0 220 192" role={fullSize ? "button" : "img"} tabIndex={fullSize ? 0 : undefined}
+        aria-label={fullSize ? "Miso’s roaming options" : "Miso with her flower"} aria-expanded={fullSize ? menuOpen : undefined}
+        onClick={fullSize ? event => {event.stopPropagation();setMenuOpen(open => !open);} : undefined}
+        onKeyDown={fullSize ? event => {if (event.key === "Enter" || event.key === " ") {event.preventDefault();setMenuOpen(open => !open);} else if(event.key==="Escape")setMenuOpen(false);} : undefined}/>
+      {menuOpen && <button className="miso-stay" type="button" autoFocus onClick={event => {
+        event.stopPropagation();changeSettings({paused:!paused});setMenuOpen(false);cat.current?.focus();
+      }} onKeyDown={event => {if(event.key==="Escape"){setMenuOpen(false);cat.current?.focus();}}}>{paused ? "Let her roam" : "Stay here"}</button>}
     </div>
     {fullSize && <div className="miso-controls">
       <div className="miso-colors">
@@ -189,8 +205,8 @@ export function FlowerCat({ fullSize = false }: { fullSize?: boolean }) {
       </div>
       <div className="miso-actions">
         <button type="button" aria-pressed={sound} onClick={() => { garden.current?.sound(!sound); if (!sound) garden.current?.unlock(); changeSettings({sound: !sound}); }}>Sound {sound ? "on" : "off"}</button>
-        <button type="button" aria-pressed={paused} onClick={() => changeSettings({ paused: !paused })}>{paused ? "Resume" : "Pause"}</button>
-        <button type="button" onClick={callCenter}>Call Miso</button>
+        <button type="button" aria-pressed={paused} onClick={() => changeSettings({ paused: !paused })}>{paused ? "Let her roam" : "Stay here"}</button>
+        <button type="button" disabled={paused} onClick={callCenter}>Call Miso</button>
       </div>
     </div>}
     <style>{`
@@ -199,6 +215,9 @@ export function FlowerCat({ fullSize = false }: { fullSize?: boolean }) {
       .miso-garden[data-full=true] .miso-field{cursor:crosshair}
       .miso-cat{display:block;position:absolute;left:50%;top:50%;width:58%;height:78%;max-width:240px;transform:translate(-50%,-50%);pointer-events:none}
       .miso-garden[data-full=true] .miso-cat{width:min(50%,235px);height:auto;max-height:78%;aspect-ratio:220/192}
+      .miso-garden[data-full=true] .miso-cat{pointer-events:auto;cursor:pointer}
+      .miso-stay{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);padding:6px 12px;background:Canvas;color:CanvasText;border:1px solid GrayText;border-radius:12px}
+      @media(prefers-color-scheme:dark){.miso-field{background:radial-gradient(ellipse at 50% 68%,#302e32,#211f23 72%)}}
       .miso-controls,.miso-colors,.miso-actions,.miso-palettes{display:flex;align-items:center;flex-wrap:wrap}
       .miso-controls{flex-shrink:0;justify-content:space-between;gap:8px 16px;padding:10px 14px;background:#fffdf9;border-top:1px solid #e6e0d6;font-size:12px}
       .miso-colors{gap:10px}.miso-actions{gap:6px}.miso-palettes{gap:1px}

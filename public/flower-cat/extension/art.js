@@ -2,6 +2,7 @@
 // a paw, shoulder or tail tip and falls off into the surrounding coat.
 const flowerCatRigs = {
   run: [[32,192,24,39,12,-10,0],[69,201,23,34,-12,12,0],[126,177,26,44,10,-9,1.6],[149,22,18,65,9,2,1]],
+  sleep: [[97,82,53,24,0,-1.3,0]],
   stand: [[34,192,25,40,-7,10,0],[69,198,24,40,3,10,.25],[132,177,29,40,6,5,.25],[150,23,18,58,-8,-1,.4]],
   stretch: [[26,41,42,17,-13,-8,0],[35,102,44,19,-13,8,.35],[199,91,32,23,10,-4,0],[89,79,63,45,-3,2,0]],
   sit: [[79,83,26,20,-5,3,0],[77,149,36,19,-6,1,.5],[172,132,32,20,3,-6,.6]],
@@ -15,12 +16,22 @@ function createFlowerCat(svg, poses) {
   svg.replaceChildren(body);
   let previousPose;
   function build(pose) {
-    const [transform, paths] = poses[pose === "stand" ? "run" : pose];
+    const [transform, paths] = poses[pose === "stand" ? "run" : pose === "sleep" ? "stretch" : pose];
     const group = el("g");
     group.setAttribute("transform", transform);
     for (const [fill, d] of paths) {
       const path = el("path");
-      path.setAttribute("fill", fill);
+      if (pose === "sleep" && fill === "#fff") {
+        path.setAttribute("d", "M148 56q6 5 12 -1m3 -1q6 5 12 -1");
+        path.setAttribute("fill","none");
+        path.setAttribute("stroke","var(--miso-eyes, #fff)");
+        path.setAttribute("stroke-width","2.5");
+        path.setAttribute("stroke-linecap","round");
+        group.append(path);
+        continue;
+      }
+      const isCoat = /^#(?:000|([0-9a-f]{2})\1\1)$/i.test(fill);
+      path.setAttribute("fill", isCoat ? `var(--miso-coat-${fill.slice(1)}, ${fill})` : fill === "#fff" ? "var(--miso-eyes, #fff)" : fill);
       path.setAttribute("d", d);
       const frames = Array.from({length:9}, (_, frame) => {
         if (!frame || frame === 8) return d;
@@ -71,38 +82,41 @@ function createFlowerCat(svg, poses) {
   return {draw};
 }
 
-// The audio clock starts after a gesture on the page, including for an
-// extension installed on a site with browser autoplay restrictions.
+// The bundled CC BY-SA recording is credited in AUDIO-LICENSE.txt.
 function createCatVoice() {
-  let context, enabled = true, lastBeat = -1;
+  let context, loading, playing, enabled = true, disposed = false, latest = 0;
   function unlock() {
-    if (!enabled || !window.AudioContext) return;
+    if (!enabled || disposed || !window.AudioContext) return;
     try {
       context ||= new AudioContext();
       if (context.state !== "running") context.resume().catch(()=>{});
-    } catch { /* Audio can be disabled by the host page. */ }
+      if (!loading) {
+        const sample = typeof module !== "undefined" ? require("./meow-data.js") : globalThis.HyperMeow;
+        const bytes = Uint8Array.from(atob(sample), c => c.charCodeAt(0));
+        loading = context.decodeAudioData(bytes.buffer).catch(()=>null);
+      }
+    } catch { /* A host page may disable audio. */ }
   }
-  function meow() {
-    if (!enabled || context?.state !== "running" || document.hidden) return;
-    const now=context.currentTime, voice=context.createOscillator(), gain=context.createGain(), throat=context.createBiquadFilter();
-    voice.type="sawtooth"; throat.type="lowpass"; throat.frequency.setValueAtTime(1150,now);
-    throat.frequency.exponentialRampToValueAtTime(660,now+.34);
-    voice.frequency.setValueAtTime(395,now);voice.frequency.exponentialRampToValueAtTime(655,now+.10);voice.frequency.exponentialRampToValueAtTime(310,now+.36);
-    gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.027,now+.05);gain.gain.exponentialRampToValueAtTime(.0001,now+.37);
-    voice.connect(throat).connect(gain).connect(context.destination);voice.start(now);voice.stop(now+.38);
+  async function meow() {
+    const request = ++latest;
+    const buffer = await loading;
+    if (!buffer || !enabled || disposed || document.hidden || request !== latest || playing || context.state !== "running") return;
+    const source = context.createBufferSource(), gain = context.createGain();
+    source.buffer = buffer; gain.gain.value = .35;
+    source.connect(gain).connect(context.destination);
+    playing = source;
+    source.onended = () => { source.disconnect(); gain.disconnect(); if (playing === source) playing = null; };
+    source.start();
   }
-  function step(running, cycle) {
-    if (!running) {lastBeat=-1;return;}
-    const beat=Math.floor(cycle*2);
-    if(beat===lastBeat)return;
-    const first=lastBeat===-1;lastBeat=beat;
-    if(first || !enabled || context?.state!=="running" || document.hidden)return;
-    const buffer=context.createBuffer(1,Math.ceil(context.sampleRate*.045),context.sampleRate), samples=buffer.getChannelData(0);
-    let soft=0;
-    for(let i=0;i<samples.length;i++){soft=.76*soft+.24*(Math.random()*2-1); samples[i]=soft*Math.exp(-i/(samples.length*.18))*.15;}
-    const tap=context.createBufferSource();tap.buffer=buffer;tap.connect(context.destination);tap.start();
-  }
-  return {unlock,meow,step, enable(value){enabled=value;},destroy(){context?.close().catch(()=>{});}};
+  return {unlock, meow, enable(value){enabled=value; if (!value) {latest++;playing?.stop();}}, destroy(){disposed=true;playing?.stop();context?.close().catch(()=>{});}};
 }
-if (typeof module !== "undefined") module.exports = {createFlowerCat,createCatVoice};
-else globalThis.HyperFlowerCatArt = {createFlowerCat,createCatVoice};
+function setCoatTheme(svg, dark) {
+  for (const hex of ["000","090909","141414","212121","2e2e2e"]) {
+    const shade = 249 - parseInt(hex.slice(0,2), 16);
+    if (dark) svg.style.setProperty("--miso-coat-"+hex, `rgb(${shade} ${shade} ${shade})`);
+    else svg.style.removeProperty("--miso-coat-"+hex);
+  }
+  svg.style.setProperty("--miso-eyes",dark ? "#282529" : "#fff");
+}
+if (typeof module !== "undefined") module.exports = {createFlowerCat,createCatVoice,setCoatTheme};
+else globalThis.HyperFlowerCatArt = {createFlowerCat,createCatVoice,setCoatTheme};

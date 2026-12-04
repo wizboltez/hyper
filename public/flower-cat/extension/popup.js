@@ -7,7 +7,7 @@
       const prop = typeof initial[key] === "boolean" ? "checked" : "value";
       get(key)[prop] = settings[key] ?? initial[key];
     }
-    get("call").disabled = !get("visible").checked;
+    get("call").disabled = !get("visible").checked || get("paused").checked;
   }
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area === "local") display(Object.fromEntries(Object.entries(changes).map(([key, change]) => [key, change.newValue])));
@@ -26,7 +26,7 @@
     try {
       const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
       const reply = await chrome.tabs.sendMessage(tab.id, { type: "flower-cat:call" });
-      get("status").textContent = reply?.ok ? "Miso is here." : "Turn on Show Miso first.";
+      get("status").textContent = reply?.ok ? "Miso is here." : "Enable Show Miso and let her roam first.";
     } catch { get("status").textContent = "Open or refresh a regular webpage to call Miso there."; }
   });
 })();

@@ -9,7 +9,7 @@
 
   const options = { petal: "#f8b1db", paused: false, visible: true, sound: true };
   const host = document.createElement("div");
-  host.setAttribute("aria-hidden", "true");
+
   host.setAttribute("data-flower-cat-companion", "");
   // Inline priorities protect the click-through layer from page-wide CSS resets.
   for (const [property, value] of Object.entries({
@@ -26,11 +26,42 @@
   svg.setAttribute("viewBox","0 0 220 192");
   const drawing = art.createFlowerCat(svg, globalThis.HyperFlowerCatPoses);
   const voice = art.createCatVoice();
-  function unlock() { if (options.visible && options.sound) voice.unlock(); }
+  function unlock() { if (options.visible && options.sound && !googleHome()) voice.unlock(); }
   window.addEventListener("pointerdown",unlock,{passive:true});
   window.addEventListener("keydown",unlock);
   svg.style.cssText += ";display:block;width:100%;height:100%;overflow:visible;pointer-events:none";
-  sprite.append(svg);
+  const catButton = document.createElement("button");
+  catButton.type = "button";
+  catButton.setAttribute("aria-label","Miso’s roaming options");
+  catButton.setAttribute("aria-expanded","false");
+  catButton.style.cssText = "all:unset;display:block;width:100%;height:100%;pointer-events:auto;cursor:pointer";
+  catButton.append(svg);
+  sprite.append(catButton);
+  const choice = document.createElement("button");
+  choice.type = "button";
+  choice.hidden = true;
+  choice.style.cssText = "position:absolute;z-index:1;pointer-events:auto;font:13px system-ui;padding:5px 12px;border:1px solid GrayText;border-radius:16px;background:Canvas;color:CanvasText;cursor:pointer";
+  shadow.append(choice);
+  function menu(open) {
+    choice.hidden = !open;
+    catButton.setAttribute("aria-expanded",String(open));
+    choice.textContent = options.paused ? "Let her roam" : "Stay here";
+    if (open) {
+      choice.style.left = clamp(x-45,0,innerWidth-100)+"px";
+      choice.style.top = clamp(y+height*.3,0,innerHeight-36)+"px";
+      choice.focus({preventScroll:true});
+    }
+    sync();
+  }
+  catButton.onclick = () => menu(choice.hidden);
+  choice.onclick = () => {
+    const paused = !options.paused;
+    configure({paused});
+    extension?.storage?.local.set({paused});
+    menu(false);
+    catButton.focus({preventScroll:true});
+  };
+  shadow.addEventListener("keydown", e => {if(e.key==="Escape"){menu(false);catButton.focus({preventScroll:true});}});
   shadow.append(sprite);
   (document.fullscreenElement || document.documentElement).append(host);
 
@@ -39,7 +70,7 @@
   const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
   const random = (min, max) => min + Math.random() * (max - min);
   const ratio = svg.viewBox.baseVal.height / svg.viewBox.baseVal.width || 0.875;
-  const rests = ["stand", "play", "stretch", "hug", "sit"];
+  const rests = ["sleep", "stand", "play", "stretch", "hug", "sit"];
   const stage = demo ? document.querySelector("[data-flower-cat-stage]") : null;
   let x = 0, y = 0, width = 0, height = 0, bounds;
   let time = 0, phase = 0, elapsed = 0, duration = 2.0;
@@ -101,13 +132,13 @@
     const dy = target.y - y;
     const distance = Math.hypot(dx, dy);
     const bend = called ? 0 : random(-0.23, 0.23);
-    // A quadratic Bézier stays within the bounds of its three control points.
+    // A quadratic BÃ©zier stays within the bounds of its three control points.
     const middle = point(x + dx * 0.5 - dy * bend, y + dy * 0.5 + dx * bend);
     trip = { start: { x, y }, middle, end: target };
     if (Math.abs(dx) > 4) desiredFacing = Math.sign(dx);
     const seconds = hop ? clamp(distance / (width * 1.12), 0.62, 1.12)
-      : clamp(distance / (width * 1.6), 0.9, 8);
-    setAction(hop ? "pounce" : "run", called ? clamp(distance / 1050, .16, 1.4) : seconds);
+      : Math.max(1, distance / (width * .7));
+    setAction(hop ? "pounce" : "run", called ? Math.max(.85, distance / (width * .7)) : seconds);
   }
 
   function render() {
@@ -115,7 +146,7 @@
       (y - height / 2).toFixed(2) + "px,0) scaleX(" + facing.toFixed(3) + ")";
     const cycle = action === "run" ? phase / (2*Math.PI) : elapsed / (action === "stretch" ? duration : 2.2);
     drawing.draw(action,cycle,action === "run",clamp(elapsed/duration,0,1));
-    voice.step(canAnimate() && action === "run",cycle);
+
   }
 
   function step(dt) {
@@ -139,16 +170,16 @@
       if (u === 1) {
         trip = null;
         const arrivedOnClick = called;
-        const rest = called ? "sit" : rests[visits % rests.length];
+        const rest = called ? "sit" : rests[Math.floor(Math.random()*rests.length)];
         called = false;
         visits++;
         if (rest === "hug") voice.meow();
-        setAction(rest, arrivedOnClick ? 3.5 : random(1.8, 3.0));
+        setAction(rest, rest === "sleep" ? random(12,28) : arrivedOnClick ? 4 : random(3,8));
       }
     } else {
       energy *= Math.exp(-dt * 14);
       if (elapsed >= duration) {
-        const hop = visits % 4 === 1;
+        const hop = Math.random() < .16;
         beginTrip(randomDestination(hop), hop);
       }
     }
@@ -156,8 +187,8 @@
   }
 
   function canAnimate() {
-    return !disposed && options.visible && !document.hidden &&
-      !reducedMotion.matches && (!options.paused || called);
+    return !disposed && choice.hidden && !googleHome() && options.visible && !document.hidden &&
+      !reducedMotion.matches && !options.paused;
   }
 
   function frame(timestamp) {
@@ -181,6 +212,26 @@
     }
   }
 
+  function googleHome() {
+    return /^(www\.)?google\.(?:com|[a-z]{2}|(?:co|com)\.[a-z]{2})$/i.test(location.hostname) && /^\/(?:webhp\/?)?$/.test(location.pathname);
+  }
+  const scheme = matchMedia("(prefers-color-scheme: dark)");
+  function themeChanged() {
+    const backgrounds = [document.body, document.documentElement].filter(Boolean).map(el => getComputedStyle(el).backgroundColor);
+    const opaque = backgrounds.find(color => /^rgb\(/.test(color));
+    const channels = opaque?.match(/[\d.]+/g)?.map(Number);
+    const declared = getComputedStyle(document.documentElement).colorScheme;
+    const fallback = declared === "dark" || (declared !== "light" && scheme.matches);
+    const dark = channels ? channels[0]*.2126 + channels[1]*.7152 + channels[2]*.0722 < 128 : fallback;
+    art.setCoatTheme(svg, dark);
+  }
+  const themes = new MutationObserver(themeChanged);
+  for (const el of [document.body,document.documentElement].filter(Boolean)) themes.observe(el,{attributes:true});
+  scheme.addEventListener("change",themeChanged);
+  themeChanged();
+  function routeChanged(){configure();}
+  window.navigation?.addEventListener("currententrychange",routeChanged);
+  window.addEventListener("popstate",routeChanged);
   function configure(update = {}) {
     for (const key of ["petal"]) {
       if (typeof update[key] === "string" && /^#[0-9a-f]{6}$/i.test(update[key])) options[key] = update[key];
@@ -189,20 +240,23 @@
     if (typeof update.sound === "boolean") {options.sound=update.sound;voice.enable(update.sound);}
     if (typeof update.paused === "boolean") {
       options.paused = update.paused;
-      if (options.paused) called = false;
+      if (options.paused) settle();
     }
     if (typeof update.visible === "boolean") options.visible = update.visible;
-    host.style.setProperty("display", options.visible ? "block" : "none", "important");
+    host.style.setProperty("display", options.visible && !googleHome() ? "block" : "none", "important");
     sync();
   }
 
   function followClick(event) {
+    if (event.composedPath().includes(host)) return;
+    if (!choice.hidden) {menu(false);return;}
+    if (event.composedPath().some(node => node instanceof Element && node.matches("a,button,input,label,select,textarea,video,audio,[role=button],[role=link],[role=slider],[role=menuitem],[contenteditable=true]"))) return;
     if (event.isTrusted && event.button === 0 && event.detail > 0)
       call(event.clientX, event.clientY, false);
   }
 
   function call(px, py, vocal = true) {
-    if (disposed || !options.visible) return false;
+    if (disposed || !options.visible || options.paused || googleHome()) return false;
     if (vocal) voice.meow();
     const target = point(Number.isFinite(px) ? px : (bounds.left + bounds.right) / 2,
       Number.isFinite(py) ? py : (bounds.top + bounds.bottom) / 2);
@@ -260,6 +314,10 @@
 
   function destroy() {
     disposed = true;
+    themes.disconnect();
+    scheme.removeEventListener("change",themeChanged);
+    window.navigation?.removeEventListener("currententrychange",routeChanged);
+    window.removeEventListener("popstate",routeChanged);
     window.removeEventListener("click", followClick, true);
     window.removeEventListener("pointerdown",unlock);
     window.removeEventListener("keydown",unlock);

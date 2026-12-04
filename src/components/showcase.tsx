@@ -237,7 +237,7 @@ const collection = [
   { title: "Face Stickers", description: "Drag any face anywhere on the board. Select it to change its hair, skin, or accent color. Use the arrow keys to fine-tune its position.", slug: "face-stickers", category: "Icons & stickers", component: "FaceStickers", icon: Layers2, preview: FaceStickers,
     usage: "Render <FaceStickers fullSize /> for the editable board. Import the named FaceSticker export to use an individual face with your own design, hair, skin, accent, and size props." },
   { title: "Flowercat", description: "Miso carries her flower as she wanders. Click the garden to call her over, or choose a color for her flower petals.", slug: "flowercat", category: "Avatars & voice", component: "FlowerCat", icon: Star, preview: FlowerCat,
-    usage: "Extract art.js and pose-data.js from the companion archive into public/flower-cat/extension/, then render <FlowerCat fullSize />. Preserve the drawn poses, flower colors, pause control and reduced-motion behavior." },
+    usage: "Extract art.js, meow-data.js and pose-data.js from the companion archive into public/flower-cat/extension/, then render <FlowerCat fullSize />. Preserve the drawn poses, flower colors, pause control and reduced-motion behavior." },
   { title: "Mood Clips", description: "Drag a clip onto a paper edge. Move the paper to carry its clips, or select a clip to change its expression.", slug: "mood-clips", category: "Interface elements", component: "MoodClips", icon: Layers2, preview: MoodClips,
     usage: "Render <MoodClips fullSize /> for a movable note with magnetic clips. Each clip can attach to any paper edge or be moved freely." },
 ];

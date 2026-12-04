@@ -8,7 +8,7 @@
     for (const key of fields) if (/^#[0-9a-f]{6}$/i.test(saved[key])) options[key] = saved[key].toLowerCase();
     options.paused = saved.paused === true;
   } catch { /* The playground also works when local storage is unavailable. */ }
-  const labels = { stand: "Stretching paws", hug: "Hugging", sit: "Sitting", run: "Running", play: "Playing", stretch: "Stretching", pounce: "Pouncing" };
+  const labels = { sleep: "Sleeping", stand: "Stretching paws", hug: "Hugging", sit: "Sitting", run: "Running", play: "Playing", stretch: "Stretching", pounce: "Pouncing" };
   const stage = document.querySelector("[data-flower-cat-stage]");
   let action = "sit";
   function activity() {
