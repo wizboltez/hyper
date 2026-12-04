@@ -1,5 +1,10 @@
 "use client";
 
+import { Button } from "../ui/button";
+import { DirectorySelect } from "../ui/directory-select";
+import { DirectoryColor } from "../ui/directory-color";
+
+
 import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 
 const faces = [
@@ -168,15 +173,6 @@ button.fs-piece:focus-visible {outline:2px dashed #77546b}
 .fs-piece svg {width:100%;height:100%;filter:drop-shadow(0 1.5px 1.4px #503e322b);transition:filter .16s ease}
 button.fs-piece[aria-pressed=true] svg {filter:drop-shadow(0 2px 1.4px #49312655)}
 .fs-eyes,.fs-glasses {transform-box:fill-box;transform-origin:center}
-.fs-tools {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;padding:6px clamp(8px,2%,18px);background:#fcf9f4;border-top:1px solid #ddd6cc;color:#302923;text-align:left;line-height:1.25}
-.fs-tools select {max-width:100%;min-height:28px;background:transparent;border:0;color:inherit;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
-.fs-peel {background:transparent;border:1px solid #d6cbc1;border-radius:5px;color:inherit;cursor:pointer;font:inherit;font-size:11px;padding:4px 8px;white-space:nowrap}
-.fs-swatches {display:flex;align-items:center;gap:10px}
-.fs-swatches label {display:inline-flex;align-items:center;gap:4px;font:inherit;font-size:11px;cursor:pointer}
-.fs-swatches input {appearance:none;width:20px;height:20px;padding:0;border:1px solid #0002;border-radius:50%;overflow:hidden;background:transparent;cursor:pointer}
-.fs-swatches input::-webkit-color-swatch-wrapper {padding:0}
-.fs-swatches input::-webkit-color-swatch,.fs-swatches input::-moz-color-swatch {border:0;border-radius:50%}
-.fs-tools :focus-visible {outline:2px solid #77546b;outline-offset:2px}
 @media (prefers-reduced-motion: reduce){.fs-piece svg {transition:none}}
 `;
 
@@ -235,7 +231,7 @@ export function FaceStickers({ fullSize = false }: { fullSize?: boolean }) {
       y: clamp(piece.y + direction[1] * amount / Math.max(1, bounds.height - rect.height)),
     });
   }
-  return <div className="fs-sheet" role={fullSize ? "group" : "img"} aria-label={fullSize ? "Face sticker editor" : "Nine illustrated character stickers"}>
+  const artwork = <div className="fs-sheet" role={fullSize ? "group" : "img"} aria-label={fullSize ? "Face sticker editor" : "Nine illustrated character stickers"}>
     <style>{sheetStyle}</style>
     <div ref={board} className="fs-board" role={fullSize ? "group" : undefined} aria-label={fullSize ? "Drag to place a sticker. Use arrow keys for small adjustments, or Shift and arrows for larger moves." : undefined}>
       {instances.map((piece, i) => {
@@ -251,17 +247,17 @@ export function FaceStickers({ fullSize = false }: { fullSize?: boolean }) {
           }} onFocus={() => pick(piece.id)} onKeyDown={event => nudge(event, piece)}>{drawing}</button>;
       })}
     </div>
-    {fullSize && <div className="fs-tools">
-      <select aria-label="Selected sticker" value={selected} onChange={event => pick(event.target.value as FaceDesign)}>
-        {faces.map(face => <option key={face.id} value={face.id}>{face.name}</option>)}
-      </select>
-      <div className="fs-swatches" role="group" aria-label="Selected sticker colors">
-        {(["hair", "skin", "accent"] as const).map(channel => <label key={channel}>
-          <input type="color" value={current[channel]} onChange={event => update(selected, { [channel]: event.target.value })}/>
-          {channel[0].toUpperCase() + channel.slice(1)}
-        </label>)}
-      </div>
-      <button type="button" className="fs-peel" onClick={() => board.current?.querySelectorAll("[data-fs-paper]").forEach((paper, i) => peel(paper, i % 2 ? 1 : -1, i * 55))}>Peel all</button>
-    </div>}
   </div>;
+  if (!fullSize) return artwork;
+  return <>
+    <section className="stage art-face-stickers" aria-label="Face Stickers preview">{artwork}</section>
+    <div className="pixel-controls">
+      <DirectorySelect label="Selected sticker" value={faces.find(face => face.id === selected)!.name}
+        options={faces.map(face => face.name)} onChange={name => pick(faces.find(face => face.name === name)!.id)}/>
+      {(["hair", "skin", "accent"] as const).map(channel =>
+        <DirectoryColor key={channel} label={channel} value={current[channel]} onChange={color => update(selected, { [channel]: color })}/>
+      )}
+      <Button variant="outline" onClick={() => board.current?.querySelectorAll("[data-fs-paper]").forEach((paper, i) => peel(paper, i % 2 ? 1 : -1, i * 55))}>Peel all</Button>
+    </div>
+  </>;
 }

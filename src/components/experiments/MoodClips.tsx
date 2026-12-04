@@ -1,5 +1,9 @@
 "use client";
 
+import { Button } from "../ui/button";
+import { DirectorySelect } from "../ui/directory-select";
+
+
 import { useId, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 
 const expressions = ["Happy", "Sad", "Wink", "Surprised", "Neutral"] as const;
@@ -122,7 +126,7 @@ export function MoodClips({ fullSize = false }: { fullSize?: boolean }) {
   }
   const item = clips[selected];
   const paperRules = [61, 83, 105, 127, 149];
-  return <div style={{ width: "100%", background: "#ece8df", color: "#282923" }}>
+  const artwork = <div style={{ width: "100%", background: "#ece8df", color: "#282923" }}>
     <svg ref={svg} viewBox="0 0 660 360" style={{ display: "block", width: "100%", maxHeight: fullSize ? 430 : 230, userSelect: "none" }}
       aria-label="Mood clips and movable paper" onPointerMove={move} onPointerUp={finish} onPointerCancel={finish} onLostPointerCapture={finish}>
       <g transform={`translate(${paper.x} ${paper.y})`} role={fullSize ? "button" : undefined} tabIndex={fullSize ? 0 : undefined}
@@ -146,12 +150,14 @@ export function MoodClips({ fullSize = false }: { fullSize?: boolean }) {
         </g>;
       })}
     </svg>
-    {fullSize && <div style={{ padding: "12px 18px", borderTop: "1px solid #d4cfc4", display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12, background: "#faf8f2", colorScheme: "light", fontSize: 14 }}>
-      <label>Expression <select style={{ border: "1px solid #bbb8ac", padding: "4px 8px", borderRadius: 6 }} value={item.expression} onChange={e => update(selected, { expression: e.target.value as Expression })}>
-        {expressions.map(face => <option key={face}>{face}</option>)}
-      </select></label>
-      <button type="button" style={{ background: "#36372e", color: "white", padding: "5px 12px", borderRadius: 6 }} onClick={toggleClip}>{item.edge ? "Unclip" : "Attach to paper"}</button>
-      <span role="status">{item.edge ? `Clipped to the ${item.edge} edge` : "Loose clip"}</span>
-    </div>}
   </div>;
+  if (!fullSize) return artwork;
+  return <>
+    <section className="stage art-mood-clips" aria-label="Mood Clips preview">{artwork}</section>
+    <div className="pixel-controls">
+      <DirectorySelect label="Expression" value={item.expression} options={expressions} onChange={expression => update(selected, { expression })}/>
+      <Button variant="outline" onClick={toggleClip}>{item.edge ? "Unclip" : "Attach to paper"}</Button>
+      <span role="status">{item.edge ? `Clipped to the ${item.edge} edge` : "Loose clip"}</span>
+    </div>
+  </>;
 }
