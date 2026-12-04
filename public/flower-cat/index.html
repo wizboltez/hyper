@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en" data-flower-cat-demo>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf8f3">
+  <meta name="description" content="Meet Miso, a little black flower cat who roams your browser.">
+  <title>Flowercat — Meet Miso</title>
+  <link rel="icon" type="image/png" href="extension/icons/48.png">
+  <link rel="stylesheet" href="playground.css">
+
+  <script defer src="extension/art.js"></script>
+  <script defer src="extension/companion.js"></script>
+  <script defer src="playground.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell bar-inner">
+      <a class="brand" href="./index.html"><img src="extension/icons/48.png" width="38" height="38" alt="">Flowercat</a><button class="button install" id="setup" type="button">Get the extension <span aria-hidden="true">↗</span></button>
+    </div>
+  </header>
+  <main class="shell">
+    <div class="intro">
+      <h1>Meet <em>Miso.</em></h1>
+      <p>A little black cat with a flower of her own. Give her a color, then watch her wander.</p>
+    </div>
+    <div class="workspace">
+      <section class="garden-card" aria-label="Miso’s playground">
+        <div class="garden" data-flower-cat-stage>
+          <div class="activity"><i></i><span id="activity">Sitting</span></div>
+          <img class="field-edge edge-left" src="meadow.svg" alt="">
+          <img class="field-edge edge-right" src="meadow.svg" alt="">
+        </div>
+        <div class="garden-bar">
+          <span class="garden-hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 3 14 10-7 1.2-2.8 6.1L5 3Z"/></svg>Click the garden to call her over.</span>
+          <div class="actions">
+            <button class="button" id="pause" aria-pressed="false"><span class="play-icon" aria-hidden="true"></span><span id="pause-label">Pause</span></button>
+            <button class="button primary" id="call">Call Miso <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 12H5m6-6-6 6 6 6"/></svg></button>
+          </div>
+        </div>
+      </section>
+      <section class="palette" aria-labelledby="palette-heading">
+        <div class="palette-title"><h2 id="palette-heading">Flower colors</h2><span class="flower" aria-hidden="true"></span></div>
+        <div class="color-rows">
+          <label class="color-row"><span>Petals <small id="petal-code">#F6AED5</small></span><span class="color-chip"><input id="petal" type="color" value="#f6aed5" aria-label="Petal color"></span></label>
+          <label class="color-row"><span>Center <small id="center-code">#FFEA91</small></span><span class="color-chip"><input id="center" type="color" value="#ffea91" aria-label="Flower center color"></span></label>
+        </div>
+        <div class="preset-section">
+          <h3>Palettes</h3>
+          <div class="presets" aria-label="Flower palettes">
+            <button type="button" class="preset" data-pair="#f6aed5,#ffea91" aria-label="Blossom palette" title="Blossom" aria-pressed="true"><i style="--a:#f6aed5;--b:#ffea91"></i></button>
+            <button type="button" class="preset" data-pair="#c1b9ed,#ffcd9c" aria-label="Lilac palette" title="Lilac" aria-pressed="false"><i style="--a:#c1b9ed;--b:#ffcd9c"></i></button>
+            <button type="button" class="preset" data-pair="#a8d1c3,#fff2cc" aria-label="Clover palette" title="Clover" aria-pressed="false"><i style="--a:#a8d1c3;--b:#fff2cc"></i></button>
+            <button type="button" class="preset" data-pair="#ffb286,#a5476f" aria-label="Apricot palette" title="Apricot" aria-pressed="false"><i style="--a:#ffb286;--b:#a5476f"></i></button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <dialog id="install-dialog" aria-labelledby="install-heading">
+    <button class="close" id="close-dialog" aria-label="Close" type="button">×</button>
+    <img src="extension/icons/48.png" width="48" height="48" alt="">
+    <h2 id="install-heading">Take Miso with you.</h2>
+    <p>She can wander through ordinary webpages in Chrome or Edge.</p>
+    <ol>
+      <li>Download and unzip the extension.</li>
+      <li>Open <code>chrome://extensions</code> or <code>edge://extensions</code> and turn on <strong>Developer mode</strong>.</li>
+      <li>Choose <strong>Load unpacked</strong>, select the folder containing <code>manifest.json</code>, then refresh your tabs.</li>
+    </ol>
+    <a class="button primary" download="flowercat-extension.zip" href="flowercat-extension.zip">Download extension <span aria-hidden="true">↓</span></a>
+  </dialog>
+</body>
+</html>

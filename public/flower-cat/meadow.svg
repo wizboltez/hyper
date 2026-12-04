@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 113" fill="none">
+  <defs>
+    <g id="d"><g fill="#fff9e9" stroke="#899578" stroke-width=".85">
+      <ellipse cy="-7.1" rx="3.5" ry="6"/><ellipse cy="-7.1" rx="3.5" ry="6" transform="rotate(60)"/><ellipse cy="-7.1" rx="3.5" ry="6" transform="rotate(120)"/><ellipse cy="-7.1" rx="3.5" ry="6" transform="rotate(180)"/><ellipse cy="-7.1" rx="3.5" ry="6" transform="rotate(240)"/><ellipse cy="-7.1" rx="3.5" ry="6" transform="rotate(300)"/></g><circle r="4" fill="#e5b95d" stroke="#8f875c" stroke-width=".8"/></g>
+  </defs>
+  <g stroke="#819673" stroke-width="1.65" stroke-linecap="round"><path d="M27 115Q38 90 29 54M53 114Q77 75 64 35M82 115Q85 91 108 70M9 111Q16 96 7 81M124 114Q125 104 137 97"/></g>
+  <g fill="#a6b894"><path d="M32 86Q16 82 17 71Q27 73 32 86ZM34 91Q41 76 49 76Q48 85 34 91ZM65 81Q49 80 46 66Q61 69 65 81ZM68 73Q73 58 83 55Q84 66 68 73ZM89 96Q88 81 92 80Q98 88 89 96ZM125 110Q118 102 121 99Q127 102 125 110Z"/></g>
+  <use href="#d" transform="translate(29 51) rotate(22) scale(.85)"/><use href="#d" transform="translate(64 33) rotate(-8) scale(1.17)"/><use href="#d" transform="translate(108 70) rotate(12) scale(.72)"/>
+</svg>
