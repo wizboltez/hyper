@@ -1,9 +1,11 @@
 "use client";
 
+import { DirectoryColor } from "../ui/directory-color";
+import { DirectorySelect } from "../ui/directory-select";
 import { Button } from "../ui/button";
 
 import { motion, useReducedMotion } from "motion/react";
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useState, type CSSProperties, type ReactNode } from "react";
 
 const palettes = {
   leaf: ["#b2ed77", "#58c452", "#237b43", "#d9f6aa"],
@@ -155,7 +157,7 @@ const drawings = {
     label: "Wallet", palette: "lagoon",
     rear: "M19 18q1-9 10-8l37 5q10 1 8 10l-4 31q-1 9-10 8l-36-5q-10-1-9-11Z",
     face: "M20 26h46q10 0 10 10v32q0 10-11 10H22Q9 78 9 65V39q0-13 11-13Z",
-    mark: <><path d="M23 40h20" strokeWidth="4"/><path d="M65 46h14q4 0 4 4v9q0 4-4 4H65a8.5 8.5 0 0 1 0-17Z" fill="currentColor" stroke="none" opacity=".86"/><circle cx="65" cy="54.5" r="2.6" fill="#377ec3" stroke="none"/></>,
+    mark: <><path d="M23 40h20" strokeWidth="4"/><path d="M65 46h14q4 0 4 4v9q0 4-4 4H65a8.5 8.5 0 0 1 0-17Z" fill="currentColor" stroke="none" opacity=".86"/><circle cx="65" cy="54.5" r="2.6" fill="var(--glass-stud, #377ec3)" stroke="none"/></>,
     glint: "M15 45v-5q0-8 8-8h14",
   },
 } satisfies Record<string, Drawing>;
@@ -164,20 +166,21 @@ export type GlassIconName = keyof typeof drawings;
 const names = Object.keys(drawings) as GlassIconName[];
 const thumbnail: GlassIconName[] = ["tick", "heart", "bookmark", "chat", "location", "camera"];
 
-export function GlassIcon({ name, size = 72, decorative = false, revealed = false }: {
+export function GlassIcon({ name, size = 72, color, decorative = false, revealed = false }: {
   name: GlassIconName;
   size?: number | string;
+  color?: string;
   decorative?: boolean;
   revealed?: boolean;
 }) {
   const id = useId();
   const { label, palette, rear, face, mark, glint } = drawings[name];
-  const [light, body, dark, pearl] = palettes[palette];
+  const [light, body, dark, pearl] = color ? [`color-mix(in srgb, ${color}, white 36%)`, color, `color-mix(in srgb, ${color}, black 36%)`, `color-mix(in srgb, ${color}, white 65%)`] : palettes[palette];
   const reduced = useReducedMotion();
   const [hovered, setHovered] = useState(false);
   return <motion.svg onPointerEnter={decorative ? undefined : () => setHovered(true)} onPointerLeave={decorative ? undefined : () => setHovered(false)} viewBox="0 0 96 96" width={size} height={size}
     role={decorative ? undefined : "img"} aria-label={decorative ? undefined : label} aria-hidden={decorative || undefined}
-    style={{ display: "block", maxWidth: "100%", overflow: "visible" }}>
+    style={{ display: "block", maxWidth: "100%", overflow: "visible", "--glass-stud": dark } as CSSProperties}>
     <defs>
       <linearGradient id={id+"-rear"} x1="0" y1="0" x2=".78" y2="1">
         <stop stopColor={light}/><stop offset=".42" stopColor={body}/><stop offset="1" stopColor={dark}/>
@@ -215,6 +218,9 @@ const sheetStyles = `
 `;
 
 export function GlassIcons({ fullSize = false }: { fullSize?: boolean }) {
+  const [selected, select] = useState<GlassIconName>("tick");
+  const [colors, setColors] = useState<Partial<Record<GlassIconName, string>>>({});
+  const color = colors[selected] ?? palettes[drawings[selected].palette][1];
   const [hover, setHover] = useState<GlassIconName | null>(null);
   const [focus, setFocus] = useState<GlassIconName | null>(null);
   const [pressed, setPressed] = useState<GlassIconName | null>(null);
@@ -227,17 +233,22 @@ export function GlassIcons({ fullSize = false }: { fullSize?: boolean }) {
   const artwork = <div className={`hyper-glass-set ${fullSize ? "hyper-glass-detail" : "hyper-glass-mini"}`}>
     <style>{sheetStyles}</style>
     {fullSize ? <div className="hyper-glass-grid" role="group" aria-label="Animated glass icons">{names.map(name =>
-      <motion.button key={name} type="button" className="hyper-glass-tile" aria-label={drawings[name].label}
+      <motion.button key={name} type="button" className="hyper-glass-tile" aria-label={drawings[name].label} aria-pressed={selected === name} onClick={() => select(name)}
         onPointerEnter={event => { if (event.pointerType !== "touch") setHover(name); }} onPointerLeave={() => setHover(null)}
         onFocus={event => setFocus(event.currentTarget.matches(":focus-visible") ? name : null)} onBlur={() => setFocus(null)}
         onTapStart={() => setPressed(name)} onTap={() => setPressed(null)} onTapCancel={() => setPressed(null)}>
-        <GlassIcon name={name} decorative revealed={!!replay || hover === name || focus === name || pressed === name}/><span>{drawings[name].label}</span>
+        <GlassIcon name={name} decorative color={colors[name]} revealed={!!replay || hover === name || focus === name || pressed === name}/><span>{drawings[name].label}</span>
       </motion.button>
     )}</div> : <div className="hyper-glass-mini-grid" aria-hidden="true">{thumbnail.map(name => <GlassIcon key={name} name={name} decorative/>)}</div>}
   </div>;
   if (!fullSize) return artwork;
   return <>
     <section className="stage art-glass-icons" aria-label="Glass Icons preview">{artwork}</section>
-    <div className="demo-modes"><Button variant="outline" onClick={() => setReplay(count => count + 1)}>Replay all</Button></div>
+    <div className="pixel-controls">
+      <DirectorySelect label="Icon" value={drawings[selected].label} options={names.map(name => drawings[name].label)} onChange={label => select(names.find(name => drawings[name].label === label)!)}/>
+      <DirectoryColor label="Glass color" value={color} onChange={hex => setColors(current => ({ ...current, [selected]: hex }))}/>
+      <Button variant="outline" onClick={() => setColors(Object.fromEntries(names.map(name => [name, color])))}>Apply to all</Button>
+      <Button variant="outline" disabled={!Object.keys(colors).length} onClick={() => setColors({})}>Reset colors</Button>
+      <Button variant="outline" onClick={() => setReplay(count => count + 1)}>Replay all</Button></div>
   </>;
 }
