@@ -391,7 +391,7 @@ function Detail({ index, source, lines, composition }: { composition: string; in
       {isRipple && (["disc", "frame"] as const).map(value => <MotionButton {...buttonGestures} variant="outline" key={value} aria-pressed={mode === value} onClick={() => setMode(value)}>{value === "disc" ? "Disc ripple" : "Full-frame sweep"}</MotionButton>)}
       <Button variant="outline" onClick={()=>setPreviewHue(hue=>(hue+45+Math.floor(Math.random()*271))%360)}>Shuffle colors</Button>
     </div>}
-    {item.slug === "face-stickers" ? <FaceStickers fullSize/> : item.slug === "mood-clips" ? <MoodClips fullSize/> : item.slug === "glass-icons" ? <GlassIcons fullSize/> : <section style={(isGlobe||isRipple)&&previewHue ? {filter:`hue-rotate(${previewHue}deg)`} : undefined} data-mode={isRipple ? mode : undefined} className={'stage art-' + item.slug} aria-label={item.title + " preview"}>
+    {item.slug === "flowercat" ? <FlowerCat fullSize/> : item.slug === "face-stickers" ? <FaceStickers fullSize/> : item.slug === "mood-clips" ? <MoodClips fullSize/> : item.slug === "glass-icons" ? <GlassIcons fullSize/> : <section style={(isGlobe||isRipple)&&previewHue ? {filter:`hue-rotate(${previewHue}deg)`} : undefined} data-mode={isRipple ? mode : undefined} className={'stage art-' + item.slug} aria-label={item.title + " preview"}>
       {item.slug === "digital-kaleidoscope" ? <DigitalKaleidoscope {...scope}/> : item.slug === "breathing-bands" ? <BreathingBandsFooter palette={bandPalette}/> : item.slug === "prism-drift" ? <PrismDrift speed={driftSpeed} palettes={driftColors} style={{width:"100%",height:"100%"}}/> : item.slug === "cut-ink-footer" ? <CutInkFooter word={printWord} inks={pigments}/> : item.slug === "spectrum-type" ? <SpectrumType text={prismText} angle={prismAngle} depth={prismDepth}/> : item.slug === "afterglow-footer" ? <AfterglowFooter word={glowWord} colors={glowColors}/> : item.slug === "halftone-butterfly" ? <HalftoneButterfly seed={wingSeed} patternSeed={patternSeed}/> : item.slug === "halftone-voice-blob" ? <HalftoneVoiceBlob size="min(64vw, 260px)"/> : isFrost ? <FrostedTileFooter label={tileLabel} colors={tileColors}/> : isVoice ? <VoiceBlob size="min(63vw, 280px)"/> : isCascade ? <CardCascade paused={paused} replay={deal}/> : isBlock ? <TextDemo text={word} replay={drop}/> : isTree ? <ProceduralTree key={growth} design={design} {...tree}/> : isLight ? <LightSheet choose={setLight}/> : isGlass ? <GlassConversation/> : isJelly ? <JellyAvatar size="min(85%, 360px)"/> : isEmbossed ? <EmbossedSheet choose={setFinish}/> : isBadge ? <BadgeSheet choose={setBadge}/> : isFolder ? <GradientFolder color={folderColor} size="min(85%, 360px)"/> : isGradientSkill ? <GradientObjectsDemo/> : isSkill ? <SkillExamples/> : isVoxel ? <VoxelSticker name={sticker} size="min(80%, 340px)"/> : isKawaii ? <KawaiiFace expression={face.expression} eyes={face.eyes || undefined} mouth={face.mouth || undefined} blush={face.blush} size="min(78%, 320px)"/> : isPixel ? <PixelCharacter {...pixel} size="min(75%, 336px)"/> : isRipple ? <RippleDemo mode={mode} fullSize/> : <Preview fullSize/>}
     </section>}
     {item.slug === "afterglow-footer" && <div className="pixel-controls afterglow-controls">
@@ -462,10 +462,10 @@ function Detail({ index, source, lines, composition }: { composition: string; in
     {isKawaii && <KawaiiControls value={face} change={setFace}/>}
     {isPixel && <PixelControls value={pixel} change={setPixel}/>}
     {isSkill && <div style={{paddingTop:20,marginBottom:-22,paddingBottom:20}}><a className="skill-download" style={{display:"inline-flex",alignItems:"center",padding:"8px 0",margin:0}} href={`/skills/${item.slug}.zip`} download>Download skill and {isGradientSkill ? "components" : "SVG examples"} ↓</a></div>}
-    {item.slug === "flowercat" && <div className="flowercat-files">
-      <a href="/flower-cat/extension/poses.svg" download>Download cat artwork</a>
-      <a href="/flower-cat/flowercat-extension.zip" download>Download browser extension</a>
-      <details><summary>Install the extension</summary>
+    {item.slug === "flowercat" && <div className="pixel-controls flowercat-files">
+      <a className={buttonVariants({variant:"outline"})} href="/flower-cat/extension/poses.svg" download>Download cat artwork</a>
+      <a className={buttonVariants({variant:"outline"})} href="/flower-cat/flowercat-extension.zip" download>Download browser extension</a>
+      <details><summary className={buttonVariants({variant:"outline"})}>Install the extension</summary>
         <p>Unzip the download, open the Extensions page in Chrome or Edge, turn on Developer mode, and choose Load unpacked. Select the folder containing manifest.json, then refresh an open tab.</p>
       </details>
     </div>}

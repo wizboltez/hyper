@@ -2,6 +2,9 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 
+import { Button } from "../ui/button";
+import { DirectoryColor } from "../ui/directory-color";
+import { DirectorySelect } from "../ui/directory-select";
 import { createFlowerCat, createCatVoice, setCoatTheme } from "../../../public/flower-cat/extension/art";
 import poses from "../../../public/flower-cat/extension/pose-data";
 
@@ -179,7 +182,7 @@ export function FlowerCat({ fullSize = false }: { fullSize?: boolean }) {
     if (field) garden.current?.call({ x: field.clientWidth / 2, y: field.clientHeight / 2 });
   }
 
-  return <div className="miso-garden" onPointerDown={fullSize ? () => garden.current?.unlock() : undefined} data-full={fullSize} style={{ "--petal": petal } as CSSProperties}>
+  const artwork = <div className="miso-garden" onPointerDown={fullSize ? () => garden.current?.unlock() : undefined} data-full={fullSize} style={{ "--petal": petal } as CSSProperties}>
     <div className="miso-field" ref={stage}
       onClick={fullSize ? event => {
         if (menuOpen) {setMenuOpen(false);return;}
@@ -194,21 +197,6 @@ export function FlowerCat({ fullSize = false }: { fullSize?: boolean }) {
         event.stopPropagation();changeSettings({paused:!paused});setMenuOpen(false);cat.current?.focus();
       }} onKeyDown={event => {if(event.key==="Escape"){setMenuOpen(false);cat.current?.focus();}}}>{paused ? "Let her roam" : "Stay here"}</button>}
     </div>
-    {fullSize && <div className="miso-controls">
-      <div className="miso-colors">
-        <label><input type="color" value={petal} onChange={event => changeSettings({ petal: event.target.value })}/>Petals</label>
-        <div className="miso-palettes" role="group" aria-label="Flower palettes">
-          {palettes.map(([name, a]) => <button type="button" key={name} aria-label={name + " palette"} title={name + " palette"} aria-pressed={petal === a} onClick={() => changeSettings({ petal: a })}>
-            <span style={{ background: a }}/>
-          </button>)}
-        </div>
-      </div>
-      <div className="miso-actions">
-        <button type="button" aria-pressed={sound} onClick={() => { garden.current?.sound(!sound); if (!sound) garden.current?.unlock(); changeSettings({sound: !sound}); }}>Sound {sound ? "on" : "off"}</button>
-        <button type="button" aria-pressed={paused} onClick={() => changeSettings({ paused: !paused })}>{paused ? "Let her roam" : "Stay here"}</button>
-        <button type="button" disabled={paused} onClick={callCenter}>Call Miso</button>
-      </div>
-    </div>}
     <style>{`
       .miso-garden{width:100%;height:100%;min-width:0;display:flex;flex-direction:column;background:#faf7f2;color:#2a2528;overflow:hidden;font-family:inherit;font-size:13px;line-height:1.25}
       .miso-field{position:relative;flex:1;min-height:0;background:radial-gradient(ellipse at 50% 68%,#fffefd 0%,#fbf8f3 72%)}
@@ -218,19 +206,33 @@ export function FlowerCat({ fullSize = false }: { fullSize?: boolean }) {
       .miso-garden[data-full=true] .miso-cat{pointer-events:auto;cursor:pointer}
       .miso-stay{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);padding:6px 12px;background:Canvas;color:CanvasText;border:1px solid GrayText;border-radius:12px}
       @media(prefers-color-scheme:dark){.miso-field{background:radial-gradient(ellipse at 50% 68%,#302e32,#211f23 72%)}}
-      .miso-controls,.miso-colors,.miso-actions,.miso-palettes{display:flex;align-items:center;flex-wrap:wrap}
-      .miso-controls{flex-shrink:0;justify-content:space-between;gap:8px 16px;padding:10px 14px;background:#fffdf9;border-top:1px solid #e6e0d6;font-size:12px}
-      .miso-colors{gap:10px}.miso-actions{gap:6px}.miso-palettes{gap:1px}
-      .miso-colors label{display:inline-flex;align-items:center;gap:5px;cursor:pointer}
-      .miso-garden button,.miso-garden input{font:inherit;cursor:pointer}
-      .miso-garden input[type=color]{appearance:none;box-sizing:border-box;width:24px;height:24px;padding:0;border:1px solid #aca599;border-radius:50%;overflow:hidden;background:transparent}
-      .miso-garden input[type=color]::-webkit-color-swatch-wrapper{padding:0}.miso-garden input[type=color]::-webkit-color-swatch{border:0;border-radius:50%}
-      .miso-garden input[type=color]::-moz-color-swatch{border:0;border-radius:50%}
-      .miso-palettes button{border:1px solid transparent;background:transparent;border-radius:50%;display:grid;place-items:center;padding:3px;width:25px;height:25px}
-      .miso-palettes button[aria-pressed=true]{border-color:#4c4248}.miso-palettes span{display:block;width:100%;height:100%;border:1px solid #0002;border-radius:50%}
-      .miso-actions button{border:1px solid #cfc7be;background:#fffdfb;color:inherit;padding:5px 10px;border-radius:6px;min-height:29px}
-      .miso-actions button:last-child{background:#2d282b;border-color:#2d282b;color:#fff}
       .miso-garden :is(input,button):focus-visible{outline:2px solid #71547c;outline-offset:2px}
     `}</style>
   </div>;
+
+  if (!fullSize) return artwork;
+
+  const palette = palettes.find(([, color]) => color === petal)?.[0];
+  const options: string[] = palettes.map(([name]) => name);
+  if (!palette) options.push("Custom");
+
+  return <>
+    <section className="stage art-flowercat" aria-label="Flowercat preview">{artwork}</section>
+    <div className="pixel-controls">
+      <DirectorySelect label="Flower palette" value={palette ?? "Custom"} options={options} onChange={name => {
+        const selected = palettes.find(([label]) => label === name);
+        if (selected) changeSettings({ petal: selected[1] });
+      }}/>
+      <DirectoryColor label="Petals" value={petal} onChange={color => changeSettings({ petal: color })}/>
+      <Button variant="outline" aria-pressed={sound} onClick={() => {
+        garden.current?.sound(!sound);
+        if (!sound) garden.current?.unlock();
+        changeSettings({ sound: !sound });
+      }}>Sound {sound ? "on" : "off"}</Button>
+      <Button variant="outline" aria-pressed={paused} onClick={() => changeSettings({ paused: !paused })}>
+        {paused ? "Let her roam" : "Stay here"}
+      </Button>
+      <Button variant="outline" disabled={paused} onClick={() => { garden.current?.unlock(); callCenter(); }}>Call Miso</Button>
+    </div>
+  </>;
 }
