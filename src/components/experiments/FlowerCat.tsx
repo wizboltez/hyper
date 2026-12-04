@@ -59,7 +59,7 @@ function animateGarden(stage: HTMLElement, cat: SVGSVGElement, roam: boolean): G
   let trip: { start: Point; end: Point; duration: number; lift: number } | undefined;
   let pose: Pose = "sit", visit = 0, elapsed = 0, facing = 1;
   drawing.draw("sit", 0, false, 0);
-  let stride = 0;
+  let stride = 0, followingClick = false;
   let previous = 0, frame = 0, visible = true, paused = false;
 
   function showPose(next: Pose) {
@@ -85,7 +85,7 @@ function animateGarden(stage: HTMLElement, cat: SVGSVGElement, roam: boolean): G
   function travel(end: Point, hop: boolean) {
     const distance = Math.hypot((end.x - position.x) * (stage.clientWidth - cat.clientWidth), (end.y - position.y) * (stage.clientHeight - cat.clientHeight));
     if (Math.abs(end.x - position.x) > .02) facing = end.x > position.x ? -1 : 1;
-    trip = { start: { ...position }, end, duration: Math.max(.55, distance / (cat.clientWidth * 1.2 || 100)), lift: hop ? .13 : .045 };
+    trip = { start: { ...position }, end, duration: followingClick ? Math.max(.16, Math.min(1.4, distance / 1050)) : Math.max(.55, distance / (cat.clientWidth * 1.2 || 100)), lift: followingClick ? 0 : hop ? .13 : .045 };
     showPose(hop ? "pounce" : "run");
     elapsed = 0;
   }
@@ -103,7 +103,8 @@ function animateGarden(stage: HTMLElement, cat: SVGSVGElement, roam: boolean): G
       stride += Math.hypot((position.x-before.x)*(stage.clientWidth-cat.clientWidth), (position.y-before.y)*(stage.clientHeight-cat.clientHeight)) / Math.max(1,cat.clientWidth*.55);
       place();
       if (progress === 1) {
-        const rest = restPoses[visit++ % restPoses.length];
+        const rest = followingClick ? "sit" : restPoses[visit++ % restPoses.length];
+        followingClick = false;
         settle(rest);
         if (rest === "hug") voice.meow();
       }
@@ -137,7 +138,7 @@ function animateGarden(stage: HTMLElement, cat: SVGSVGElement, roam: boolean): G
       const x = clamp((point.x - cat.clientWidth / 2) / Math.max(1, stage.clientWidth - cat.clientWidth));
       const y = clamp((point.y - cat.clientHeight / 2) / Math.max(1, stage.clientHeight - cat.clientHeight));
       if (reduce.matches || paused) { position = { x, y }; settle("sit"); }
-      else travel({ x, y }, false);
+      else { followingClick = true; travel({ x, y }, false); }
     },
     pause(value) { paused = value; sync(); },
     destroy() {

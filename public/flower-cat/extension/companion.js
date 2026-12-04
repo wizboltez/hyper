@@ -100,14 +100,14 @@
     const dx = target.x - x;
     const dy = target.y - y;
     const distance = Math.hypot(dx, dy);
-    const bend = random(-0.23, 0.23);
+    const bend = called ? 0 : random(-0.23, 0.23);
     // A quadratic Bézier stays within the bounds of its three control points.
     const middle = point(x + dx * 0.5 - dy * bend, y + dy * 0.5 + dx * bend);
     trip = { start: { x, y }, middle, end: target };
     if (Math.abs(dx) > 4) desiredFacing = Math.sign(dx);
     const seconds = hop ? clamp(distance / (width * 1.12), 0.62, 1.12)
       : clamp(distance / (width * 1.6), 0.9, 8);
-    setAction(hop ? "pounce" : "run", seconds);
+    setAction(hop ? "pounce" : "run", called ? clamp(distance / 1050, .16, 1.4) : seconds);
   }
 
   function render() {
@@ -138,11 +138,12 @@
       y = nextY;
       if (u === 1) {
         trip = null;
+        const arrivedOnClick = called;
         const rest = called ? "sit" : rests[visits % rests.length];
         called = false;
         visits++;
         if (rest === "hug") voice.meow();
-        setAction(rest, random(1.8, 3.0));
+        setAction(rest, arrivedOnClick ? 3.5 : random(1.8, 3.0));
       }
     } else {
       energy *= Math.exp(-dt * 14);
@@ -195,9 +196,14 @@
     sync();
   }
 
-  function call(px, py) {
+  function followClick(event) {
+    if (event.isTrusted && event.button === 0 && event.detail > 0)
+      call(event.clientX, event.clientY, false);
+  }
+
+  function call(px, py, vocal = true) {
     if (disposed || !options.visible) return false;
-    voice.meow();
+    if (vocal) voice.meow();
     const target = point(Number.isFinite(px) ? px : (bounds.left + bounds.right) / 2,
       Number.isFinite(py) ? py : (bounds.top + bounds.bottom) / 2);
     if (reducedMotion.matches) {
@@ -254,6 +260,7 @@
 
   function destroy() {
     disposed = true;
+    window.removeEventListener("click", followClick, true);
     window.removeEventListener("pointerdown",unlock);
     window.removeEventListener("keydown",unlock);
     voice.destroy();
@@ -287,6 +294,7 @@
   document.addEventListener("fullscreenchange", fullscreenChanged);
   reducedMotion.addEventListener("change", motionChanged);
   if (extension) {
+    window.addEventListener("click", followClick, {capture:true, passive:true});
     extension.storage?.onChanged.addListener(storageChanged);
     extension.runtime.onMessage.addListener(message);
     extension.storage?.local.get(options, (saved) => {

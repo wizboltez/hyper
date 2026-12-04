@@ -65,11 +65,8 @@ function createFlowerCat(svg, poses) {
     svg.pauseAnimations();
     svg.setCurrentTime(cycle % 1);
     const angle = cycle * Math.PI*2;
-    const roll = pose === "play" ? 360 * (progress - Math.sin(progress*Math.PI*2)/(Math.PI*2)) : 0;
     const bounce = pose === "run" ? -4*(1-Math.cos(angle*2)) : 0;
-    const tilt = pose === "run" ? Math.sin(angle)*2 : pose === "pounce" ? Math.sin(progress*Math.PI)*-12 : 0;
-    const scale = 1 - .18 * Math.sin(roll * Math.PI/180)**2;
-    body.setAttribute("transform",`translate(110 ${96+bounce}) rotate(${roll+tilt}) scale(${mirror?-scale:scale} ${scale}) translate(-110 -96)`);
+    body.setAttribute("transform", `translate(${mirror ? 220 : 0} ${bounce}) scale(${mirror ? -1 : 1} 1)`);
   }
   return {draw};
 }
