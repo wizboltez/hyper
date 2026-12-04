@@ -184,6 +184,14 @@ export function FaceStickers({ fullSize = false }: { fullSize?: boolean }) {
   const gesture = useRef<{ id: FaceDesign; pointer: number; offsetX: number; offsetY: number; startX: number; startY: number; dragged: boolean } | null>(null);
   const current = instances.find(piece => piece.id === selected)!;
 
+  function resetAll() {
+    gesture.current = null;
+    board.current?.getAnimations({ subtree: true }).forEach(animation => animation.cancel());
+    setInstances(initialInstances);
+    setOrder(faces.map(face => face.id));
+    setSelected("lime");
+  }
+
   function update(id: FaceDesign, change: Partial<Omit<FaceInstance, "id">>) {
     setInstances(pieces => pieces.map(piece => piece.id === id ? { ...piece, ...change } : piece));
   }
@@ -258,6 +266,7 @@ export function FaceStickers({ fullSize = false }: { fullSize?: boolean }) {
         <DirectoryColor key={channel} label={channel} value={current[channel]} onChange={color => update(selected, { [channel]: color })}/>
       )}
       <Button variant="outline" onClick={() => board.current?.querySelectorAll("[data-fs-paper]").forEach((paper, i) => peel(paper, i % 2 ? 1 : -1, i * 55))}>Peel all</Button>
+      <Button variant="outline" onClick={resetAll}>Reset all</Button>
     </div>
   </>;
 }
