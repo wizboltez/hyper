@@ -1,6 +1,6 @@
 (() => {
   const get = id => document.getElementById(id);
-  const initial = { petal: "#f8b1db", paused: false, visible: true };
+  const initial = { petal: "#f8b1db", paused: false, visible: true, sound: true };
   function display(settings) {
     for (const key of Object.keys(settings)) {
       if (!(key in initial)) continue;

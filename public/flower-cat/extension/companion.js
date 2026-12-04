@@ -7,7 +7,7 @@
   if (!art || globalThis.HyperFlowerCat || window !== window.top) return;
   if (demo && extension && location.protocol !== "chrome-extension:") return;
 
-  const options = { petal: "#f8b1db", paused: false, visible: true };
+  const options = { petal: "#f8b1db", paused: false, visible: true, sound: true };
   const host = document.createElement("div");
   host.setAttribute("aria-hidden", "true");
   host.setAttribute("data-flower-cat-companion", "");
@@ -22,7 +22,13 @@
   const sprite = document.createElement("div");
   sprite.style.cssText = "position:absolute;left:0;top:0;pointer-events:none;will-change:transform;transform-origin:center;";
   // The artwork is bundled with the companion and contains only SVG elements.
-  const svg = art.create();
+  const svg = document.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.setAttribute("viewBox","0 0 220 192");
+  const drawing = art.createFlowerCat(svg, globalThis.HyperFlowerCatPoses);
+  const voice = art.createCatVoice();
+  function unlock() { if (options.visible && options.sound) voice.unlock(); }
+  window.addEventListener("pointerdown",unlock,{passive:true});
+  window.addEventListener("keydown",unlock);
   svg.style.cssText += ";display:block;width:100%;height:100%;overflow:visible;pointer-events:none";
   sprite.append(svg);
   shadow.append(sprite);
@@ -33,7 +39,7 @@
   const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
   const random = (min, max) => min + Math.random() * (max - min);
   const ratio = svg.viewBox.baseVal.height / svg.viewBox.baseVal.width || 0.875;
-  const rests = ["play", "sit", "stretch", "sit"];
+  const rests = ["stand", "play", "stretch", "hug", "sit"];
   const stage = demo ? document.querySelector("[data-flower-cat-stage]") : null;
   let x = 0, y = 0, width = 0, height = 0, bounds;
   let time = 0, phase = 0, elapsed = 0, duration = 2.0;
@@ -107,7 +113,9 @@
   function render() {
     sprite.style.transform = "translate3d(" + (x - width / 2).toFixed(2) + "px," +
       (y - height / 2).toFixed(2) + "px,0) scaleX(" + facing.toFixed(3) + ")";
-    art.animate(svg, { time, phase, action, energy, progress: clamp(elapsed / duration, 0, 1) });
+    const cycle = action === "run" ? phase / (2*Math.PI) : elapsed / (action === "stretch" ? duration : 2.2);
+    drawing.draw(action,cycle,action === "run",clamp(elapsed/duration,0,1));
+    voice.step(canAnimate() && action === "run",cycle);
   }
 
   function step(dt) {
@@ -133,6 +141,7 @@
         const rest = called ? "sit" : rests[visits % rests.length];
         called = false;
         visits++;
+        if (rest === "hug") voice.meow();
         setAction(rest, random(1.8, 3.0));
       }
     } else {
@@ -142,8 +151,7 @@
         beginTrip(randomDestination(hop), hop);
       }
     }
-    facing += (desiredFacing - facing) * (1 - Math.exp(-dt * 17));
-    if (Math.abs(desiredFacing - facing) < 0.001) facing = desiredFacing;
+    facing = desiredFacing;
   }
 
   function canAnimate() {
@@ -177,6 +185,7 @@
       if (typeof update[key] === "string" && /^#[0-9a-f]{6}$/i.test(update[key])) options[key] = update[key];
       sprite.style.setProperty("--" + key, options[key]);
     }
+    if (typeof update.sound === "boolean") {options.sound=update.sound;voice.enable(update.sound);}
     if (typeof update.paused === "boolean") {
       options.paused = update.paused;
       if (options.paused) called = false;
@@ -188,6 +197,7 @@
 
   function call(px, py) {
     if (disposed || !options.visible) return false;
+    voice.meow();
     const target = point(Number.isFinite(px) ? px : (bounds.left + bounds.right) / 2,
       Number.isFinite(py) ? py : (bounds.top + bounds.bottom) / 2);
     if (reducedMotion.matches) {
@@ -244,6 +254,9 @@
 
   function destroy() {
     disposed = true;
+    window.removeEventListener("pointerdown",unlock);
+    window.removeEventListener("keydown",unlock);
+    voice.destroy();
     sync();
     window.removeEventListener("resize", resize);
     visual?.removeEventListener("resize", resize);
