@@ -4,12 +4,12 @@ import { useEffect, useRef, useSyncExternalStore, type CSSProperties } from "rea
 
 const spriteUrl = "/flower-cat/extension/poses.svg";
 const settingsKey = "flowercat-playground";
-const defaults = { petal: "#f8b1db", center: "#f7ee9d", paused: false };
+const defaults = { petal: "#f8b1db", paused: false };
 const palettes = [
-  ["Blossom", defaults.petal, defaults.center],
-  ["Lilac", "#c1b9ed", "#ffcd9c"],
-  ["Clover", "#a8d1c3", "#fff2cc"],
-  ["Apricot", "#ffb286", "#a5476f"],
+  ["Blossom", defaults.petal],
+  ["Lilac", "#c1b9ed"],
+  ["Clover", "#a8d1c3"],
+  ["Apricot", "#ffb286"],
 ] as const;
 
 type Settings = typeof defaults;
@@ -36,7 +36,7 @@ function readSettings(raw: string): Settings {
   try {
     const saved = JSON.parse(raw);
     const color = (value: unknown, fallback: string) => typeof value === "string" && /^#[a-f0-9]{6}$/i.test(value) ? value.toLowerCase() : fallback;
-    return { petal: color(saved.petal, defaults.petal), center: color(saved.center, defaults.center), paused: saved.paused === true };
+    return { petal: color(saved.petal, defaults.petal), paused: saved.paused === true };
   } catch { return defaults; }
 }
 
@@ -55,7 +55,7 @@ function animateGarden(stage: HTMLElement, cat: SVGSVGElement, roam: boolean): G
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
   let position = { x: .5, y: .5 };
   let trip: { start: Point; end: Point; duration: number; lift: number } | undefined;
-  let pose: Pose = "sit", visit = 0, time = 0, elapsed = 0, facing = 1;
+  let pose: Pose = "sit", visit = 0, elapsed = 0, facing = 1;
   let previous = 0, frame = 0, visible = true, paused = false;
 
   function showPose(next: Pose) {
@@ -90,7 +90,6 @@ function animateGarden(stage: HTMLElement, cat: SVGSVGElement, roam: boolean): G
     const dt = previous ? Math.min(.05, (stamp - previous) / 1000) : 0;
     previous = stamp;
     elapsed += dt;
-    time += dt;
     if (trip) {
       const progress = clamp(elapsed / trip.duration);
       const ease = progress * progress * (3 - 2 * progress);
@@ -101,13 +100,7 @@ function animateGarden(stage: HTMLElement, cat: SVGSVGElement, roam: boolean): G
     } else if (roam && elapsed > 3.4) {
       travel({ x: Math.random(), y: Math.random() }, visit % 4 === 2);
     }
-    const running = pose === "run", playing = pose === "play";
-    const beat = Math.sin(time * (running ? 11 : 2.1));
-    const bounce = running ? -Math.abs(beat) * 5 : 0;
-    const stretch = beat * (running ? .022 : .005);
-    const angle = beat * (playing ? 4 : running ? 2 : 0);
-    const scaleX = (running ? facing : 1) * (1 - stretch);
-    motion.setAttribute("transform", `translate(110 ${180 + bounce}) rotate(${angle}) scale(${scaleX} ${1 + stretch}) translate(-110 -180)`);
+    motion.setAttribute("transform", pose === "run" && facing < 0 ? "translate(220 0) scale(-1 1)" : "");
     frame = requestAnimationFrame(draw);
   }
 
@@ -144,7 +137,7 @@ function animateGarden(stage: HTMLElement, cat: SVGSVGElement, roam: boolean): G
 export function FlowerCat({ fullSize = false }: { fullSize?: boolean }) {
   const stage = useRef<HTMLDivElement>(null), cat = useRef<SVGSVGElement>(null), garden = useRef<Garden | null>(null);
   const raw = useSyncExternalStore(watchSettings, settingsSnapshot, () => "");
-  const { petal, center, paused } = readSettings(raw);
+  const { petal, paused } = readSettings(raw);
 
   useEffect(() => {
     if (!stage.current || !cat.current) return;
@@ -158,7 +151,7 @@ export function FlowerCat({ fullSize = false }: { fullSize?: boolean }) {
     if (field) garden.current?.call({ x: field.clientWidth / 2, y: field.clientHeight / 2 });
   }
 
-  return <div className="miso-garden" data-full={fullSize} style={{ "--petal": petal, "--center": center } as CSSProperties}>
+  return <div className="miso-garden" data-full={fullSize} style={{ "--petal": petal } as CSSProperties}>
     <div className="miso-field" ref={stage}
       onClick={fullSize ? event => {
         const bounds = event.currentTarget.getBoundingClientRect();
@@ -171,10 +164,9 @@ export function FlowerCat({ fullSize = false }: { fullSize?: boolean }) {
     {fullSize && <div className="miso-controls">
       <div className="miso-colors">
         <label><input type="color" value={petal} onChange={event => changeSettings({ petal: event.target.value })}/>Petals</label>
-        <label><input type="color" value={center} onChange={event => changeSettings({ center: event.target.value })}/>Center</label>
         <div className="miso-palettes" role="group" aria-label="Flower palettes">
-          {palettes.map(([name, a, b]) => <button type="button" key={name} aria-label={name + " palette"} title={name + " palette"} aria-pressed={petal === a && center === b} onClick={() => changeSettings({ petal: a, center: b })}>
-            <span style={{ background: `linear-gradient(135deg, ${a} 50%, ${b} 50%)` }}/>
+          {palettes.map(([name, a]) => <button type="button" key={name} aria-label={name + " palette"} title={name + " palette"} aria-pressed={petal === a} onClick={() => changeSettings({ petal: a })}>
+            <span style={{ background: a }}/>
           </button>)}
         </div>
       </div>

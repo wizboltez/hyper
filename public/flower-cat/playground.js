@@ -1,8 +1,8 @@
 (() => {
   const cat = window.HyperFlowerCat;
   const get = id => document.getElementById(id);
-  const fields = ["petal", "center"];
-  const options = { petal: "#f6aed5", center: "#ffea91", paused: false };
+  const fields = ["petal"];
+  const options = { petal: "#f6aed5", paused: false };
   try {
     const saved = JSON.parse(localStorage.getItem("flowercat-playground") || "{}");
     for (const key of fields) if (/^#[0-9a-f]{6}$/i.test(saved[key])) options[key] = saved[key].toLowerCase();
@@ -25,7 +25,7 @@
       get(key + "-code").textContent = options[key].toUpperCase();
     }
     for (const button of document.querySelectorAll("[data-pair]")) {
-      button.setAttribute("aria-pressed", button.dataset.pair === [options.petal, options.center].join(","));
+      button.setAttribute("aria-pressed", button.dataset.pair === options.petal);
     }
     get("pause").setAttribute("aria-pressed", String(options.paused));
     get("pause-label").textContent = options.paused ? "Resume" : "Pause";
@@ -35,8 +35,8 @@
   for (const key of fields) get(key).addEventListener("input", event => refresh({ [key]: event.target.value }));
   for (const button of document.querySelectorAll("[data-pair]")) {
     button.addEventListener("click", () => {
-      const [petal, center] = button.dataset.pair.split(",");
-      refresh({ petal, center });
+      const petal = button.dataset.pair;
+      refresh({ petal });
     });
   }
   get("pause").addEventListener("click", () => refresh({ paused: !options.paused }));

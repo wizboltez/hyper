@@ -9,6 +9,7 @@
   <link rel="icon" type="image/png" href="extension/icons/48.png">
   <link rel="stylesheet" href="playground.css">
   <script defer src="nav.js"></script>
+  <script defer src="extension/pose-data.js"></script>
   <script defer src="extension/art.js"></script>
   <script defer src="extension/companion.js"></script>
   <script defer src="playground.js"></script>
@@ -43,15 +44,14 @@
         <div class="palette-title"><h2 id="palette-heading">Flower colors</h2><span class="flower" aria-hidden="true"></span></div>
         <div class="color-rows">
           <label class="color-row"><span>Petals <small id="petal-code">#F6AED5</small></span><span class="color-chip"><input id="petal" type="color" value="#f6aed5" aria-label="Petal color"></span></label>
-          <label class="color-row"><span>Center <small id="center-code">#FFEA91</small></span><span class="color-chip"><input id="center" type="color" value="#ffea91" aria-label="Flower center color"></span></label>
         </div>
         <div class="preset-section">
           <h3>Palettes</h3>
           <div class="presets" aria-label="Flower palettes">
-            <button type="button" class="preset" data-pair="#f6aed5,#ffea91" aria-label="Blossom palette" title="Blossom" aria-pressed="true"><i style="--a:#f6aed5;--b:#ffea91"></i></button>
-            <button type="button" class="preset" data-pair="#c1b9ed,#ffcd9c" aria-label="Lilac palette" title="Lilac" aria-pressed="false"><i style="--a:#c1b9ed;--b:#ffcd9c"></i></button>
-            <button type="button" class="preset" data-pair="#a8d1c3,#fff2cc" aria-label="Clover palette" title="Clover" aria-pressed="false"><i style="--a:#a8d1c3;--b:#fff2cc"></i></button>
-            <button type="button" class="preset" data-pair="#ffb286,#a5476f" aria-label="Apricot palette" title="Apricot" aria-pressed="false"><i style="--a:#ffb286;--b:#a5476f"></i></button>
+            <button type="button" class="preset" data-pair="#f6aed5" aria-label="Blossom palette" title="Blossom" aria-pressed="true"><i style="--a:#f6aed5;--b:#f7ee9d"></i></button>
+            <button type="button" class="preset" data-pair="#c1b9ed" aria-label="Lilac palette" title="Lilac" aria-pressed="false"><i style="--a:#c1b9ed;--b:#f7ee9d"></i></button>
+            <button type="button" class="preset" data-pair="#a8d1c3" aria-label="Clover palette" title="Clover" aria-pressed="false"><i style="--a:#a8d1c3;--b:#f7ee9d"></i></button>
+            <button type="button" class="preset" data-pair="#ffb286" aria-label="Apricot palette" title="Apricot" aria-pressed="false"><i style="--a:#ffb286;--b:#f7ee9d"></i></button>
           </div>
         </div>
       </section>

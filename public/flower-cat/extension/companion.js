@@ -7,7 +7,7 @@
   if (!art || globalThis.HyperFlowerCat || window !== window.top) return;
   if (demo && extension && location.protocol !== "chrome-extension:") return;
 
-  const options = { petal: "#f8b1db", center: "#f7ee9d", paused: false, visible: true };
+  const options = { petal: "#f8b1db", paused: false, visible: true };
   const host = document.createElement("div");
   host.setAttribute("aria-hidden", "true");
   host.setAttribute("data-flower-cat-companion", "");
@@ -22,11 +22,7 @@
   const sprite = document.createElement("div");
   sprite.style.cssText = "position:absolute;left:0;top:0;pointer-events:none;will-change:transform;transform-origin:center;";
   // The artwork is bundled with the companion and contains only SVG elements.
-  const drawing = art.markup.trim();
-  const artDocument = new DOMParser().parseFromString(drawing, "image/svg+xml");
-  const svg = document.importNode(artDocument.documentElement, true);
-  const artwork = extension ? extension.runtime.getURL("poses.svg") : new URL("extension/poses.svg", document.baseURI);
-  art.load(svg, artwork).catch(() => destroy());
+  const svg = art.create();
   svg.style.cssText += ";display:block;width:100%;height:100%;overflow:visible;pointer-events:none";
   sprite.append(svg);
   shadow.append(sprite);
@@ -177,7 +173,7 @@
   }
 
   function configure(update = {}) {
-    for (const key of ["petal", "center"]) {
+    for (const key of ["petal"]) {
       if (typeof update[key] === "string" && /^#[0-9a-f]{6}$/i.test(update[key])) options[key] = update[key];
       sprite.style.setProperty("--" + key, options[key]);
     }
