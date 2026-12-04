@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Mood clips — Hyper</title>
+  <link rel="stylesheet" href="style.css"><script defer src="../nav.js"></script><script defer src="coins.js"></script>
+</head><body>
+  <main>
+    <h1>Mood <em>clips.</em></h1>
+    <p class="lede">Drag a coin onto a paper edge. Move the paper and its clips come along.</p>
+    <section id="desk" aria-label="Paper and coin clips">
+      <div id="paper" role="button" tabindex="0" aria-label="Move paper. Drag or use arrow keys.">
+        <div class="paper-front"><span>Notes</span><div class="rules"></div></div>
+      </div>
+    </section>
+    <div class="toolbar">
+      <label>Expression <select id="face"><option value="happy">Happy</option><option value="sad">Sad</option><option value="wink">Wink</option><option value="surprised">Surprised</option><option value="neutral">Neutral</option></select></label>
+      <button type="button" id="clip">Attach to paper</button><span id="status" role="status"></span>
+    </div>
+  </main>
+</body></html>

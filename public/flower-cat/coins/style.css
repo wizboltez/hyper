@@ -1,0 +1,29 @@
+:root{color-scheme:light;font:16px/1.5 "DM Sans","Segoe UI",sans-serif;color:#282923;background:#faf8f3}
+*{box-sizing:border-box}body{margin:0}main{width:min(1060px,calc(100% - 72px));margin:44px auto}
+h1{font:400 clamp(54px,7vw,88px)/1 Georgia,serif;letter-spacing:-.065em;margin:0}
+.lede{color:#62645c;margin:12px 0 26px}
+#desk{position:relative;height:clamp(380px,52vh,520px);overflow:hidden;isolation:isolate;border:1px solid #d4cfc4;border-radius:19px 19px 0 0;background-color:#e9e5db;background-image:radial-gradient(#8c817742 .7px,transparent 1px),linear-gradient(125deg,#f6f1e7aa,#d9d3c759);background-size:6px 6px,100% 100%}
+#paper{position:absolute;width:47%;height:60%;outline-offset:9px;cursor:grab;touch-action:none;user-select:none;z-index:2}
+#paper::before,.paper-front{content:"";display:block;position:absolute;inset:0;background:#fffdf5;box-shadow:1px 2px 2px #4b463b26,0 11px 20px -10px #4b3e2f4d;border:1px solid #dfd8c4}
+#paper::before{transform:rotate(-3deg) translate(-3px,4px);background:#efecdc}
+.paper-front{padding:5% 7%;display:flex;flex-direction:column;overflow:hidden}
+.paper-front span{color:#64655b;font:italic clamp(22px,3vw,36px) Georgia,serif}
+.rules{margin-top:5px;flex:1;background:repeating-linear-gradient(transparent 0,transparent 23px,#b3c0bd7a 24px,transparent 25px)}
+.coin{--disc:#ff167b;--light:#ff4f99;--dark:#84043e;--stripe:#d40963;position:absolute;display:grid;place-items:center;width:var(--size);height:var(--size);padding:0;background:none;border:0;transform:translate(-50%,-50%);touch-action:none;cursor:grab;user-select:none;outline-offset:4px;border-radius:50%;-webkit-tap-highlight-color:transparent}
+.coin.lime{--disc:#a4fa12;--light:#c8ff3c;--dark:#578600;--stripe:#82c00c}
+.hardware{position:relative;width:100%;height:100%;transform:perspective(520px) rotate(var(--angle)) rotateX(var(--pitch));transform-style:preserve-3d;transition:transform 240ms cubic-bezier(.2,.75,.34,1);filter:drop-shadow(1px 6px 3px #46303f46);pointer-events:none}
+.coin:hover .hardware,.coin:focus-visible .hardware,.coin.dragging .hardware{transform:perspective(520px) translateY(-3px) rotate(var(--angle)) rotateX(8deg)}
+.wire{position:absolute;left:37%;top:34%;width:32%;height:101%;background:transparent;border:4px solid var(--dark);border-top:0;border-radius:0 0 30px 30px;box-shadow:inset 1.5px -1px 0 var(--light),1.5px 1px 0 var(--stripe);transform:rotate(-9deg);transform-origin:50% 0}
+.coin[data-attached=true] .wire{height:88%}
+.disc{position:absolute;inset:0;border-radius:50%;border:1px solid var(--light);background:repeating-linear-gradient(0deg,transparent 0,transparent 1.3px,#4b002411 1.7px,transparent 2px),linear-gradient(145deg,var(--light),var(--disc) 45%,var(--stripe));box-shadow:0 1px 0 var(--stripe),0 2px 0 var(--dark),0 3px 0 var(--stripe),0 4px 0 var(--dark),0 5px 0 var(--stripe),0 6px 0 var(--dark),0 7px 0 var(--dark);display:grid;place-items:center}
+.disc canvas{display:block;width:85%;height:85%;image-rendering:pixelated}
+.coin[aria-pressed=true]::before{content:"";position:absolute;inset:-6%;border:1px dashed #3a383c88;border-radius:50%;pointer-events:none}
+.coin:focus-visible,#paper:focus-visible{outline:3px solid #74577d}
+.dragging,#paper.dragging{cursor:grabbing}
+.toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:14px;padding:14px 20px;border:1px solid #d4cfc4;border-top:0;border-radius:0 0 19px 19px;background:#fffefa}
+.toolbar label{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:600}
+select,#clip{min-height:37px;border:1px solid #cccabc;border-radius:8px;padding:5px 10px;font:600 13px "Segoe UI",sans-serif;color:inherit;background:#faf9f2;cursor:pointer}
+#clip{background:#2d3028;color:#fff;border-color:#2d3028}
+#status{margin-left:auto;font-size:12px;color:#62645b}
+@media(max-width:650px){main{width:calc(100% - 32px);margin:28px auto}.lede{font-size:14px}#desk{height:410px}#paper{width:56%;height:43%}.toolbar{padding:12px;gap:8px}#status{width:100%;margin:0}.wire{border-width:3px}}
+@media(prefers-reduced-motion:reduce){.hardware{transition:none}}

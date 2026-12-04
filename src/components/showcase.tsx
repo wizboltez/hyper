@@ -484,6 +484,13 @@ export function Showcase({ sources, highlighted, composition }: { composition: s
       <nav aria-label="Directory navigation" onClick={event => { if ((event.target as Element).closest("a")) setOpen(false); }}>
         <a href="#home" aria-current={index === -1 && slug !== "about" ? "page" : undefined}><Home/>Home</a>
         <a href="#about" aria-current={slug === "about" ? "page" : undefined}><User/>About me</a>
+        <div>
+          <h2>Motion studio</h2>
+          <a href="/flower-cat/index.html"><Star/>Flowercat</a>
+          <a href="/flower-cat/stickers/index.html"><Layers2/>Sticker sheet</a>
+          <a href="/flower-cat/icons/index.html"><Grid2X2/>Glass icons</a>
+          <a href="/flower-cat/coins/index.html"><Layers2/>Mood clips</a>
+        </div>
         {directorySections.map(({category, items}) => <div key={category}>
           <h2>{category}</h2>
           {items.map(item => <a key={item.slug} href={'#' + item.slug} aria-current={item.slug === slug ? "page" : undefined}><item.icon/>{item.title}</a>)}
