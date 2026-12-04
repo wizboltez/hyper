@@ -391,3 +391,13 @@ h1 {font-weight:500;font-size:clamp(40px,5vw,72px);letter-spacing:-.065em;line-h
 
 .detail-head:has(.detail-actions) {flex-wrap:wrap}
 .detail-actions {display:inline-flex;align-items:center;gap:8px;flex:none}
+
+.stage.art-glass-icons,.stage.art-mood-clips {height:auto;grid-template-columns:minmax(0,1fr)}
+.stage.art-glass-icons {background:#fcfafb;min-height:340px}
+.stage.art-mood-clips,.art-mood-clips .mini {background:#ece8df}
+.stage.art-face-stickers,.art-face-stickers .mini,.stage.art-flowercat,.art-flowercat .mini,.art-glass-icons .mini {grid-template:minmax(0,1fr)/minmax(0,1fr)}
+.stage.art-face-stickers {height:clamp(400px,54vw,600px)}
+.flowercat-files {display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 22px;margin-top:16px;font-size:14px}
+.flowercat-files a {text-decoration:underline;text-underline-offset:3px}
+.flowercat-files summary {cursor:pointer}
+.flowercat-files details p {max-width:52ch;margin-top:8px;color:var(--quiet)}

@@ -7,7 +7,7 @@
   if (!art || globalThis.HyperFlowerCat || window !== window.top) return;
   if (demo && extension && location.protocol !== "chrome-extension:") return;
 
-  const options = { petal: "#f6aed5", center: "#ffea91", paused: false, visible: true };
+  const options = { petal: "#f8b1db", center: "#f7ee9d", paused: false, visible: true };
   const host = document.createElement("div");
   host.setAttribute("aria-hidden", "true");
   host.setAttribute("data-flower-cat-companion", "");
@@ -25,6 +25,8 @@
   const drawing = art.markup.trim();
   const artDocument = new DOMParser().parseFromString(drawing, "image/svg+xml");
   const svg = document.importNode(artDocument.documentElement, true);
+  const artwork = extension ? extension.runtime.getURL("poses.svg") : new URL("extension/poses.svg", document.baseURI);
+  art.load(svg, artwork).catch(() => destroy());
   svg.style.cssText += ";display:block;width:100%;height:100%;overflow:visible;pointer-events:none";
   sprite.append(svg);
   shadow.append(sprite);

@@ -44,6 +44,9 @@ export default async function Home() {
     readFile(path.join(process.cwd(), "public/motif-globe/MotifGlobe.tsx"), "utf8"),
     readFile(path.join(process.cwd(), "src/components/experiments/ImageRippleLoader.tsx"), "utf8"),
   ]);
-  const sources = [kaleidoscope, breathing, drift, cutInk, spectrum, magnetic, afterglow, dottedButterfly, butterfly, meadow, paper, fusion, stickers, halftone, frost, voice, cascade, blockType, blockType, tree, light, glass, jelly, embossed, badge, gradientSkill, folder, skill, voxel, kawaii, pixel, globe, ripple, component];
+  const additions = await Promise.all(["GlassIcons", "FaceStickers", "FlowerCat", "MoodClips"].map(name =>
+    readFile(path.join(process.cwd(), "src/components/experiments", name + ".tsx"), "utf8")
+  ));
+  const sources = [kaleidoscope, breathing, drift, cutInk, spectrum, magnetic, afterglow, dottedButterfly, butterfly, meadow, paper, fusion, stickers, halftone, frost, voice, cascade, blockType, blockType, tree, light, glass, jelly, embossed, badge, gradientSkill, folder, skill, voxel, kawaii, pixel, globe, ripple, component, ...additions];
   return <Showcase composition={composition} sources={sources} highlighted={sources.map(source => source === gradientSkill || source === skill ? source.split("\n").map(text => [{ text, kind: "plain" }]) : highlight(source))} />;
 }
