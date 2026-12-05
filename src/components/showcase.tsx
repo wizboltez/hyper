@@ -41,7 +41,6 @@ import { PixelControls, defaultPixel, pixelPrompt } from "./pixel-settings";
 import { DemoVideo } from "./demo-video";
 import { GlassIcons } from "./experiments/GlassIcons";
 import { FaceStickers } from "./experiments/FaceStickers";
-import { FlowerCat } from "./experiments/FlowerCat";
 import { MoodClips } from "./experiments/MoodClips";
 import { RippleDemo, ripplePrompt, type RippleDemoMode } from "@/components/ripple-demo";
 import type { Token } from "@/lib/highlight";
@@ -236,8 +235,6 @@ const collection = [
     usage: "Render <GlassIcons fullSize /> for the interactive collection, or import GlassIcon for an individual scalable icon." },
   { title: "Face Stickers", description: "Drag any face anywhere on the board. Select it to change its hair, skin, or accent color. Use the arrow keys to fine-tune its position.", slug: "face-stickers", category: "Icons & stickers", component: "FaceStickers", icon: Layers2, preview: FaceStickers,
     usage: "Render <FaceStickers fullSize /> for the editable board. Import the named FaceSticker export to use an individual face with your own design, hair, skin, accent, and size props." },
-  { title: "Flowercat", description: "Miso carries her flower as she wanders. Click the garden to call her over, or choose a color for her flower petals.", slug: "flowercat", category: "Avatars & voice", component: "FlowerCat", icon: Star, preview: FlowerCat,
-    usage: "Extract art.js, meow-data.js and pose-data.js from the companion archive into public/flower-cat/extension/, then render <FlowerCat fullSize />. Preserve the drawn poses, flower colors, pause control and reduced-motion behavior." },
   { title: "Mood Clips", description: "Drag a clip onto a paper edge. Move the paper to carry its clips, or select a clip to change its expression.", slug: "mood-clips", category: "Interface elements", component: "MoodClips", icon: Layers2, preview: MoodClips,
     usage: "Render <MoodClips fullSize /> for a movable note with magnetic clips. Each clip can attach to any paper edge or be moved freely." },
 ];
@@ -391,7 +388,7 @@ function Detail({ index, source, lines, composition }: { composition: string; in
       {isRipple && (["disc", "frame"] as const).map(value => <MotionButton {...buttonGestures} variant="outline" key={value} aria-pressed={mode === value} onClick={() => setMode(value)}>{value === "disc" ? "Disc ripple" : "Full-frame sweep"}</MotionButton>)}
       <Button variant="outline" onClick={()=>setPreviewHue(hue=>(hue+45+Math.floor(Math.random()*271))%360)}>Shuffle colors</Button>
     </div>}
-    {item.slug === "flowercat" ? <FlowerCat fullSize/> : item.slug === "face-stickers" ? <FaceStickers fullSize/> : item.slug === "mood-clips" ? <MoodClips fullSize/> : item.slug === "glass-icons" ? <GlassIcons fullSize/> : <section style={(isGlobe||isRipple)&&previewHue ? {filter:`hue-rotate(${previewHue}deg)`} : undefined} data-mode={isRipple ? mode : undefined} className={'stage art-' + item.slug} aria-label={item.title + " preview"}>
+    {item.slug === "face-stickers" ? <FaceStickers fullSize/> : item.slug === "mood-clips" ? <MoodClips fullSize/> : item.slug === "glass-icons" ? <GlassIcons fullSize/> : <section style={(isGlobe||isRipple)&&previewHue ? {filter:`hue-rotate(${previewHue}deg)`} : undefined} data-mode={isRipple ? mode : undefined} className={'stage art-' + item.slug} aria-label={item.title + " preview"}>
       {item.slug === "digital-kaleidoscope" ? <DigitalKaleidoscope {...scope}/> : item.slug === "breathing-bands" ? <BreathingBandsFooter palette={bandPalette}/> : item.slug === "prism-drift" ? <PrismDrift speed={driftSpeed} palettes={driftColors} style={{width:"100%",height:"100%"}}/> : item.slug === "cut-ink-footer" ? <CutInkFooter word={printWord} inks={pigments}/> : item.slug === "spectrum-type" ? <SpectrumType text={prismText} angle={prismAngle} depth={prismDepth}/> : item.slug === "afterglow-footer" ? <AfterglowFooter word={glowWord} colors={glowColors}/> : item.slug === "halftone-butterfly" ? <HalftoneButterfly seed={wingSeed} patternSeed={patternSeed}/> : item.slug === "halftone-voice-blob" ? <HalftoneVoiceBlob size="min(64vw, 260px)"/> : isFrost ? <FrostedTileFooter label={tileLabel} colors={tileColors}/> : isVoice ? <VoiceBlob size="min(63vw, 280px)"/> : isCascade ? <CardCascade paused={paused} replay={deal}/> : isBlock ? <TextDemo text={word} replay={drop}/> : isTree ? <ProceduralTree key={growth} design={design} {...tree}/> : isLight ? <LightSheet choose={setLight}/> : isGlass ? <GlassConversation/> : isJelly ? <JellyAvatar size="min(85%, 360px)"/> : isEmbossed ? <EmbossedSheet choose={setFinish}/> : isBadge ? <BadgeSheet choose={setBadge}/> : isFolder ? <GradientFolder color={folderColor} size="min(85%, 360px)"/> : isGradientSkill ? <GradientObjectsDemo/> : isSkill ? <SkillExamples/> : isVoxel ? <VoxelSticker name={sticker} size="min(80%, 340px)"/> : isKawaii ? <KawaiiFace expression={face.expression} eyes={face.eyes || undefined} mouth={face.mouth || undefined} blush={face.blush} size="min(78%, 320px)"/> : isPixel ? <PixelCharacter {...pixel} size="min(75%, 336px)"/> : isRipple ? <RippleDemo mode={mode} fullSize/> : <Preview fullSize/>}
     </section>}
     {item.slug === "afterglow-footer" && <div className="pixel-controls afterglow-controls">
@@ -462,13 +459,6 @@ function Detail({ index, source, lines, composition }: { composition: string; in
     {isKawaii && <KawaiiControls value={face} change={setFace}/>}
     {isPixel && <PixelControls value={pixel} change={setPixel}/>}
     {isSkill && <div style={{paddingTop:20,marginBottom:-22,paddingBottom:20}}><a className="skill-download" style={{display:"inline-flex",alignItems:"center",padding:"8px 0",margin:0}} href={`/skills/${item.slug}.zip`} download>Download skill and {isGradientSkill ? "components" : "SVG examples"} ↓</a></div>}
-    {item.slug === "flowercat" && <div className="pixel-controls flowercat-files">
-      <a className={buttonVariants({variant:"outline"})} href="/flower-cat/extension/poses.svg" download>Download cat artwork</a>
-      <a className={buttonVariants({variant:"outline"})} href="/flower-cat/flowercat-extension.zip" download>Download browser extension</a>
-      <details><summary className={buttonVariants({variant:"outline"})}>Install the extension</summary>
-        <p>Unzip the download, open the Extensions page in Chrome or Edge, turn on Developer mode, and choose Load unpacked. Select the folder containing manifest.json, then refresh an open tab.</p>
-      </details>
-    </div>}
     <section className="source-section" aria-labelledby="source-title">
       <div className="source-heading">
         <h2 id="source-title">{isSkill?"Skill":"Code"}</h2>

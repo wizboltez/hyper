@@ -395,8 +395,5 @@ h1 {font-weight:500;font-size:clamp(40px,5vw,72px);letter-spacing:-.065em;line-h
 .stage.art-glass-icons,.stage.art-mood-clips {height:auto;grid-template-columns:minmax(0,1fr)}
 .stage.art-glass-icons {background:#fcfafb;min-height:340px}
 .stage.art-mood-clips,.art-mood-clips .mini {background:#ece8df}
-.stage.art-face-stickers,.art-face-stickers .mini,.stage.art-flowercat,.art-flowercat .mini,.art-glass-icons .mini {grid-template:minmax(0,1fr)/minmax(0,1fr)}
+.stage.art-face-stickers,.art-face-stickers .mini,.art-glass-icons .mini {grid-template:minmax(0,1fr)/minmax(0,1fr)}
 .stage.art-face-stickers {height:clamp(400px,54vw,600px)}
-.flowercat-files {align-items:flex-start}
-.flowercat-files summary {cursor:pointer}
-.flowercat-files details p {max-width:52ch;margin-top:8px;color:var(--quiet)}
